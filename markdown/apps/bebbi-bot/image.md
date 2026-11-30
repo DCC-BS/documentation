@@ -25,6 +25,7 @@ Python runs `sitecustomize.py` in every process of the image, before Open WebUI 
 | MCP citations | Citation sources from tool results | `DCC_ENABLE_MCP_CITATIONS`, on |
 | MCP instructions | Instructions MCP servers send | `DCC_ENABLE_MCP_INSTRUCTIONS`, on |
 | MCP HTTP retry | MCP HTTP client | `DCC_ENABLE_MCP_HTTP_RETRY`, on |
+| PII tool approval | Every tool call, before it is sent | `DCC_ENABLE_PII_TOOL_APPROVAL`, off |
 | RAG citations | Citation sources for files and knowledge | `DCC_ENABLE_RAG_CITATIONS`, on |
 | Sub-agent sources | Sub-agent results | `DCC_ENABLE_RAG_CITATIONS`, on |
 | Knowledge tool candidates | Retrieval for the knowledge tool | `DCC_ENABLE_KNOWLEDGE_TOOL_CANDIDATES`, on |
@@ -100,6 +101,26 @@ Three hooks on Open WebUI's MCP handling. See [Tools](/apps/bebbi-bot/tools.md#c
 * **Retries.** The front of the `*.bs.ch` MCP hosts answers `503` in bursts. Without retries, a 503 during a tool call cancelled the whole chat and left an empty answer. The MCP HTTP client now retries 502, 503, 504 and connection errors up to five times, over about 15 seconds.
 
 The labels for the DCC servers are a workaround until each server sends its own `citation_label`. The hook already prefers the server's label over its own rules, so each rule goes once its server follows the convention.
+
+## Personal data in tool calls
+
+The hook wraps `execute_tool_call` in `open_webui.utils.middleware`. Every tool call of every type passes through that function: MCP, OpenAPI tool server, workspace tool and built-in tool.
+
+1. For calls in scope (by default MCP and OpenAPI tool servers), it sends the string values of the arguments to GLiNER (`POST /extract_entities`).
+2. On a finding, it opens Open WebUI's confirmation dialog in the user's browser and waits for the answer.
+3. On Confirm it runs the call. Otherwise it returns a refusal to the model in place of the tool result.
+
+[Tools](/apps/bebbi-bot/tools.md#personal-data-in-tool-calls) shows what users see.
+
+Settings:
+
+* `DCC_PII_GLINER_URL` and `DCC_PII_GLINER_API_KEY`: the GLiNER endpoint and its key.
+* `DCC_PII_TOOL_TYPES`, `DCC_PII_TOOLS`, `DCC_PII_SKIP_TOOLS`: which calls are checked.
+* `DCC_PII_LABELS`, `DCC_PII_THRESHOLD`: what GLiNER looks for, and the minimum confidence (0.5).
+* `DCC_PII_CONFIRM_TIMEOUT`: how long to wait for the user (600 s).
+* `DCC_PII_FAIL_CLOSED`: whether to ask when GLiNER fails (on).
+
+`tests/e2e/pii_tool_approval/gliner_cases.py` runs 18 short tool-call texts against a live GLiNER and fails on any miss or false alarm.
 
 ## Knowledge bases: citations and retrieval
 
