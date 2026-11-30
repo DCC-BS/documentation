@@ -373,7 +373,7 @@ services:
       - ./nginx.conf:/etc/nginx/nginx.conf:ro
   llm:
     platform: linux/amd64
-    image: vllm/vllm-openai:v0.30.0
+    image: vllm/vllm-openai:v0.34.0
     container_name: llm
     expose:
       - "8000"

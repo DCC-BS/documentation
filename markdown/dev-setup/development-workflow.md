@@ -218,7 +218,7 @@ Common CI/CD logic lives in the [`DCC-BS/ci-workflows`](https://github.com/DCC-B
 ```yaml
 jobs:
   ci:
-    uses: DCC-BS/ci-workflows/.github/workflows/ci.yml@4594d0b9ddf95dcd54c25e599f927d5a23ae7950 # v10.0.6
+    uses: DCC-BS/ci-workflows/.github/workflows/ci.yml@1e0e720b0f5ffbd5101f0bfa8e1d0e2996117a45 # v10.0.7
 ```
 
 See the [ci-workflows README](https://github.com/DCC-BS/ci-workflows#readme) for the full list of workflows, inputs, and secrets.
@@ -255,7 +255,7 @@ jobs:
       github.event.issue.pull_request &&
       startsWith(github.event.comment.body, '/documentation') &&
       (github.event.comment.author_association == 'OWNER' || github.event.comment.author_association == 'MEMBER')
-    uses: DCC-BS/ci-workflows/.github/workflows/llm-doc-update-conditional.yml@4594d0b9ddf95dcd54c25e599f927d5a23ae7950 # v10.0.6
+    uses: DCC-BS/ci-workflows/.github/workflows/llm-doc-update-conditional.yml@1e0e720b0f5ffbd5101f0bfa8e1d0e2996117a45 # v10.0.7
     with:
       doc_repo: "DCC-BS/documentation"
       doc_path: "markdown"
