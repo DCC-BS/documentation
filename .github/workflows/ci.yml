@@ -25,7 +25,7 @@ jobs:
                   fetch-depth: 0
             # bun from mise.toml (not "latest")
             - name: Setup mise
-              uses: DCC-BS/ci-workflows/actions/setup-mise@4594d0b9ddf95dcd54c25e599f927d5a23ae7950 # v10.0.6
+              uses: DCC-BS/ci-workflows/actions/setup-mise@1e0e720b0f5ffbd5101f0bfa8e1d0e2996117a45 # v10.0.7
             - name: Install dependencies
               run: bun install --frozen-lockfile
             - name: Lint
