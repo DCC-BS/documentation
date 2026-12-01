@@ -30,34 +30,57 @@ Why a pipe and not a tool? A tool is something the model chooses to call in the 
 ```mermaid
 sequenceDiagram
     actor U as User
-    participant O as Open WebUI
-    participant P as Pipe
+    participant P as Open WebUI pipe
+    participant G as Governance Manager
     participant S as Research service
-    U->>O: Question, model "Deep Research"
-    O->>P: Chat request
+    participant L as GLiNER (KIS)
+    U->>P: Question, files, knowledge bases
+    P->>G: Knowledge bases declared?
+    G-->>P: Declaration, personal data yes/no
+    Note over P,G: Not declared: left out<br/>Personal data: documents only
     P->>S: Clarify, suggest a preset
-    S-->>P: Preset and at most two questions
-    P->>U: Ask-user card: where to research
-    U->>P: Confirm or pick another preset
+    S-->>P: Preset and questions
+    P->>U: Card: preset, files with personal data?
+    U->>P: Preset and answer
+    alt Ja / nicht pseudonymisieren
+        Note over P,S: Documents only
+    else Nein / mit Anony-Mate pseudonymisiert
+        P->>S: Pre-check file texts
+        S->>L: Find personal data
+        L-->>S: Findings
+        S-->>P: Findings
+        opt Findings or check failed
+            P->>U: Card: documents only or web?
+            U->>P: Choice
+        end
+    end
     P-->>U: Questions in the chat
     U->>P: Answers
     P->>S: Plan
-    S-->>P: Research plan
-    P->>U: Ask-user card: approve, change, discard
+    S-->>P: Plan with privacy note
+    P->>U: Card: approve, change, discard
     U->>P: Approve
-    P->>S: Queue job
-    Note over S: Waits for the night window, 20:00 to 05:00
-    S->>S: Research with search, pages, MCP servers
-    S->>O: Deliver report and sources into the chat
-    U->>O: Opens the chat next morning
+    P->>S: Queue job and privacy decision
+    Note over S: Night window, 20:00 to 05:00
+    loop Each search, page URL, MCP call
+        S->>L: Check outgoing value
+        alt No personal data
+            Note over S,L: Send to web or MCP
+        else Personal data or GLiNER down
+            Note over S,L: Block, tell the model
+        end
+    end
+    S->>P: Report, sources, Datenschutz note
+    U->>P: Opens the chat next morning
 ```
 
 1. **Choose the preset.** The service suggests the research profile that fits the task. The user sees an ask-user card "Wo soll recherchiert werden?" with the suggestion first and the other presets below, each with a short description. Closing the card starts nothing.
-2. **Clarify.** The service asks at most two questions, and only when the task is unclear. The user answers or writes "weiter".
-3. **Plan.** The service writes a plan of sub-questions. The user sees it in Open WebUI's ask-user card with three buttons: approve, change, discard. "Change" opens an input box, and the plan is rewritten and shown again, up to three times. Closing the card or letting it time out counts as discard, and nothing runs.
-4. **Queue.** After approval the job goes into a queue in PostgreSQL. It starts inside the night window, 20:00 to 05:00 in Europe/Zurich. The service could start a quick run of a focus preset during the day, but the pipe currently queues every job for the night.
-5. **Research.** The service searches the web, reads pages and calls MCP servers, collects evidence with verbatim quotes, and writes the report.
-6. **Delivery.** The finished report replaces the "queued" text in the user's chat, with sources as numbered badges and a source list. A button under the message adds a Word file.
+2. **Personal data.** Knowledge bases must be declared in the Bebbi Bot Governance Manager, or they are left out. With uploaded files the card asks whether they hold personal data. Details under [Personal data](#personal-data).
+3. **Clarify.** The service asks at most two questions, and only when the task is unclear. The user answers or writes "weiter".
+4. **Plan.** The service writes a plan of sub-questions. The user sees it in Open WebUI's ask-user card with three buttons: approve, change, discard. "Change" opens an input box, and the plan is rewritten and shown again, up to three times. Closing the card or letting it time out counts as discard, and nothing runs.
+5. **Queue.** After approval the job goes into a queue in PostgreSQL. It starts inside the night window, 20:00 to 05:00 in Europe/Zurich. The service could start a quick run of a focus preset during the day, but the pipe currently queues every job for the night.
+6. **Research.** The service searches the web, reads pages and calls MCP servers, collects evidence with verbatim quotes, and writes the report. GLiNER checks every outgoing search query, page URL and MCP call first.
+7. **Delivery.** The finished report replaces the "queued" text in the user's chat, with sources as numbered badges and a source list. A button under the message adds a Word file.
 
 While a job waits or runs, a message that is only "abbrechen" (or "Recherche abbrechen", "stopp") cancels it. A later message in the same chat before the delivery returns the job's status, or the report if the delivery failed.
 
@@ -88,6 +111,17 @@ The model behind both is Gemma 4 31B on the KDKP, in a thinking role for plannin
 ### Own sources
 
 Files uploaded in the chat and knowledge bases attached to the chat or the model count as sources next to the web. The pipe checks, as the chat user, what that user may read, and sends the extracted texts and knowledge base ids along with the job. The night run therefore needs no user session. Citations show "Hochgeladene Datei" or the knowledge base name. The limits are 10 files, two million characters per file and five knowledge bases per run. A preset can be set to `only`, which removes web search and MCP tools. The "Eigene Dokumente" model works that way.
+
+### Personal data
+
+A job runs at night, so nobody can approve a tool call by hand as in the [Bebbi Bot chat](/apps/bebbi-bot/tools.md#personal-data-in-tool-calls). Every check is automatic or happens on the card before the job is queued. "Documents only" below means the job runs without web search and MCP tools, as the preset `only` does.
+
+* **Knowledge bases.** The pipe reads each attached knowledge base's declaration from the Bebbi Bot Governance Manager. Not declared: left out, and the plan tells the user to declare it there first. Declared with personal data: documents only. If the declarations cannot be read, the valve `GOVERNANCE_OFF` decides (default documents only).
+* **Uploaded files.** The card asks "Enthalten die hochgeladenen Dateien Personendaten?". Users pseudonymise files themselves with Anony-Mate; there is no pseudonymisation in the pipeline. "Ja / nicht pseudonymisieren" means documents only. After "Nein" or "Mit Anony-Mate pseudonymisiert", GLiNER checks the file texts (the Markdown Docling made at upload). Findings, or a failed check, are shown on the card, and the user picks documents only or continues with the web.
+* **Egress gate.** In every job GLiNER checks each search query, page URL and MCP argument before it leaves, with the same entity types as the chat. A value with personal data, or any value while GLiNER is down, is not sent. The model is told to rephrase.
+* **Visibility.** The plan says which rule applies and why. The report ends with a "Datenschutz" note that lists what was not sent. The decision is stored with the job for audit, and Prometheus counts blocked calls.
+
+The repository's `docs/privacy.md` has the details.
 
 ## What sits in Open WebUI
 
