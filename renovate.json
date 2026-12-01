@@ -4,7 +4,7 @@
     "ignoreTests": true,
     "extends": ["config:recommended", ":prImmediately"],
     "internalChecksFilter": "strict",
-    "minimumReleaseAge": "14 days",
+    "minimumReleaseAge": "7 days",
     "packageRules": [
         {
             "matchDepTypes": ["devDependencies"],
