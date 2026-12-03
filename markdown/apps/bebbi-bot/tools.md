@@ -9,7 +9,7 @@ This page lists what the [seeder](/apps/bebbi-bot/seeder-janitor.md) puts into B
 
 | Folder | Content |
 |---|---|
-| `tools/` | Office create and edit tools, web search with review |
+| `tools/` | Office create and edit tools, `attach_file` for files from the code interpreter, web search with review |
 | `functions/` | Filters (`context_usage`, `office_edit_hint`, `subagent_hint`, `citation_cleanup`), the deep research pipe and its Word action |
 | `skills/` | `dokumente-erstellen`, `dokumente-bearbeiten` |
 | `prompts/` | `/einfach`, `/email`, `/checkliste` |
@@ -47,6 +47,28 @@ The layout comes from the `kdkp_office` package in the [custom image](/apps/bebb
 The Excel tool compensates for a habit of the model. Gemma 4 sends numbers as strings in almost every call. The tool turns `"1'250"`, `"1.234,56"` and `"15 %"` into real numbers with a number format, and Swiss and ISO dates into dates. It leaves postcodes, IDs, phone numbers and values with leading zeros as text, because they cannot be told from numbers by their value.
 
 The Word renderer also cleans up what the model sends. Gemma writes arrows and symbols as LaTeX (`$\rightarrow$`) and sometimes puts spaces inside the `**` markers of bold text (`** Frist **`), which Markdown leaves as stars. The renderer turns LaTeX symbols into plain characters (→, ≥, ×) and such markers into bold text. A benchmark (`benchmarks/word_artifacts`) counts what is left in the Word text, so a renderer change can be scored on the same model output before and after.
+
+### Files from the code interpreter
+
+Some files come out of code rather than out of text the model writes: synthetic test data, an evaluation of an uploaded table, a chart. The code interpreter runs Pyodide in the user's browser. Whatever it writes to `/mnt/uploads` stays in that tab's memory, never reaches the reply and disappears on reload. Before `attach_file`, the model either told users to fetch the file from a "file browser" they could not find, or copied the generated rows into `create_xlsx`. Copying 100 rows took 93 seconds of output at about 50 tokens per row, and nobody would notice a copy error.
+
+`attach_file(path)` attaches the file the code saved to the reply as a download, the same way the create tools do:
+
+1. The model saves the file in code, for example `df.to_excel("/mnt/uploads/testdaten.xlsx")`.
+2. `attach_file` runs a fixed reader in the same browser session. The path goes in as data, never as code, and has to resolve below `/mnt/uploads`.
+3. The reader returns the file base64-encoded. The tool checks it, stores it as an Open WebUI file and shows it as a file chip.
+
+The tool only lets through common formats that cannot run code, and only when the content matches the extension:
+
+| Allowed | Refused |
+|---|---|
+| `.xlsx`, `.docx`, `.pptx`, `.pdf`, `.csv`, `.txt`, `.md`, `.png`, `.jpg` | HTML, SVG and XML, which would run from the Open WebUI origin. Archives, executables, macro formats, `.xls` and `.doc` |
+
+It refuses Office files with macros, ActiveX, embedded objects, external links, data connections, remote templates, DDE fields or formulas that call out such as `WEBSERVICE`, `RTD` and `CALL`. It refuses PDFs with JavaScript, launch actions, embedded files or form submission. In CSV files it puts an apostrophe in front of any cell Excel would run as a formula. Files can have at most 10 MB, set by the valve `attach_max_bytes`, which stays below the 16 MB the browser connection carries.
+
+The prompts send computed and generated files through `attach_file`. Documents and short tables whose content the model writes itself still go through `create_*`, because those get the canton's layout. In the skills benchmark, 100 rows of test data now take 12 to 33 seconds instead of more than two minutes.
+
+Open WebUI's `ENABLE_PYODIDE_FILE_PERSISTENCE` would keep `/mnt/uploads` in the browser's IndexedDB. We leave it off. It moves Pyodide into a same-origin worker, where the model's code could call the Open WebUI API with the user's session, and the files would still not be attached to the chat.
 
 ### Editing files
 
@@ -184,7 +206,7 @@ Open WebUI ships tools that the model can call without any setup. Our chat model
 
 Switched off on our models: Open WebUI's own web search, image generation, notes, chats, files, channels, calendar and automations. Tool search is off for the whole instance.
 
-The code interpreter runs in the browser, and the [image](/apps/bebbi-bot/image.md#python-packages-in-the-browser) bundles its libraries. It is on by default in every chat, because Open WebUI only offers it while the chat's code interpreter switch is on. The model's Python runs in the user's browser (Pyodide), also in the web search models.
+The code interpreter runs in the browser, and the [image](/apps/bebbi-bot/image.md#python-packages-in-the-browser) bundles its libraries. It is on by default in every chat, because Open WebUI only offers it while the chat's code interpreter switch is on. The model's Python runs in the user's browser (Pyodide), also in the web search models. Files the code writes reach the user only through [`attach_file`](#files-from-the-code-interpreter).
 
 ## Prompts
 
