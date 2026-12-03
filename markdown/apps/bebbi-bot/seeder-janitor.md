@@ -86,7 +86,7 @@ Some settings exist because Open WebUI's defaults do not fit us.
 
 `groups/permissions.json` maps a group name to rights. The seeder merges them into the group's own rights, so rights it does not list stay as they are, and members are never touched. A missing group is created with the exact name, so the first login of a member joins it.
 
-The knowledge admin group gets the rights to create and edit models, to choose the hidden base models as base, and to share models with users and groups. Publishing a model to everyone stays off. See [Governance manager](/apps/bebbi-bot/governance.md#knowledge-admin-role) for how someone gets the role.
+The knowledge admin group gets the rights to create and edit models and skills, to choose the hidden base models as base, and to share models and skills with users and groups. Publishing a model or skill to everyone stays off, and so do importing and exporting skills. All other users have no skill rights. See [Governance manager](/apps/bebbi-bot/governance.md#knowledge-admin-role) for how someone gets the role.
 
 ### Hidden controls
 
@@ -141,7 +141,7 @@ Staff with the knowledge admin role can build their own models in Workspace → 
 | Default features | Web search switch, code interpreter | All others |
 | Built-in tools | Time, files, tasks, sub-agents, user input, knowledge, code interpreter, memory, skills | Open WebUI's own web search, image generation, video generation, visualizations, chats, tool creation, notes, channels, automations, calendar, notifications |
 
-The point is control over data flow. The web search switch in a chat only runs our [search tool with the review step](/apps/bebbi-bot/tools.md#web-search). Open WebUI's own web search, which sends queries without review, stays off. Skills are allowed because creating one needs a right users do not have. Chats are off because since Open WebUI 0.13.4 the category also holds a user search that returns the name and mail address of every user. Visualizations render HTML and JavaScript written by the model inside the chat.
+The point is control over data flow. The web search switch in a chat only runs our [search tool with the review step](/apps/bebbi-bot/tools.md#web-search). Open WebUI's own web search, which sends queries without review, stays off. Skills are allowed because only knowledge admins can create one, and they cannot share it with everyone. Chats are off because since Open WebUI 0.13.4 the category also holds a user search that returns the name and mail address of every user. Visualizations render HTML and JavaScript written by the model inside the chat.
 
 Allowed settings stay as the user chose them. Sharing, parameters and everything else on the model are left alone. Each change is saved with the commit message `janitor: model policy (...)`, which shows in the model's version history.
 

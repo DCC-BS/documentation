@@ -102,14 +102,15 @@ Without sub-agents, the main agent checks every item itself by the same rules.
 
 ## Adding a checklist
 
-A checklist has three possible homes. They differ in who can create it, who can see it and how much is checked.
+A checklist has five possible homes. They differ in who can create it, who can see it and how much is checked.
 
 | Route | Who can set it up | Who sees it | Good for |
 |---|---|---|---|
 | [Upload the checklist](#route-1-upload-the-checklist) | Any user | The user, per chat | Occasional checks and trying out a checklist |
 | [Own prompt](#route-2-a-prompt-for-the-team) | Any user | The user, or a group it is shared with | A team that runs the same checklist often |
 | [Workspace model](#route-3-a-model-for-a-department) | Knowledge admins | The groups it is shared with | A department with its own guidelines in a knowledge base |
-| [Checklist skill in git](#route-4-a-checklist-skill-for-everyone) | DCC, on request | Everyone, or admins only during review | Canton-wide checklists, reviewed by the office that owns them |
+| [Checklist skill in the workspace](#route-4-a-checklist-skill-for-a-group) | Knowledge admins | The users and groups it is shared with | A checklist several teams use, kept up to date without git |
+| [Checklist skill in git](#route-5-a-checklist-skill-for-everyone) | DCC, on request | Everyone, or admins only during review | Canton-wide checklists, reviewed by the office that owns them |
 
 ### Route 1: upload the checklist
 
@@ -140,7 +141,7 @@ Checkliste «Projektantrag Informatik» (Stand 2026)
 …
 ```
 
-Give it a command such as `/checkliste-projektantrag`. The team then types that command and uploads its files. Users can't create skills (the permission is off, see [Model policy](/apps/bebbi-bot/seeder-janitor.md#model-policy)), so the prompt is the self-service way to share a prepared checklist.
+Give it a command such as `/checkliste-projektantrag`. The team then types that command and uploads its files. Only knowledge admins can create skills (see [Route 4](#route-4-a-checklist-skill-for-a-group)), so for everyone else the prompt is the self-service way to share a prepared checklist.
 
 ### Route 3: a model for a department
 
@@ -154,7 +155,15 @@ Knowledge admins can create models in **Workspace → Models**. A model for one 
 
 Share the model with the department's group.
 
-### Route 4: a checklist skill for everyone
+### Route 4: a checklist skill for a group
+
+Knowledge admins can create skills in **Workspace → Skills** and share them with users and groups. A checklist skill made there works like one from git: `/checkliste-pruefen` with «Checkliste aus den Skills» lists it for everyone who can see it. Use the same format as in [route 5](#route-5-a-checklist-skill-for-everyone), with a name that starts with «Checkliste:».
+
+* The skill is private until its creator shares it. Sharing it with every user isn't possible; a checklist for the whole canton goes through git (route 5).
+* Unlike a prompt, a skill isn't sent with the message. Every chat gets only its name and description; the model loads the full text when it needs it.
+* The checklist's owner remains responsible for its criteria. Agree with the office that owns the form before sharing it beyond your own team.
+
+### Route 5: a checklist skill for everyone
 
 Canton-wide checklists live as skills in git. They are versioned, reviewed and the same on every stage. Ask DCC, or open a pull request in `kdkp-open-web-ui` with a new file `seeder/content/skills/checkliste-<name>.md`. Copy the § 8 checklist and keep its shape:
 

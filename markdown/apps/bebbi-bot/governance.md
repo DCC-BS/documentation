@@ -44,7 +44,7 @@ A knowledge base with personal data may only serve one public organ (DSFA, ban o
 
 ## Knowledge admin role
 
-Knowledge admins may build and share their own assistants in Bebbi Bot. The role request follows the DSFA:
+Knowledge admins may build and share their own assistants and skills (instructions the model loads on demand, for example a checklist) in Bebbi Bot. The role request follows the DSFA:
 
 ```mermaid
 graph LR
