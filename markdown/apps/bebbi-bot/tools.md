@@ -11,7 +11,7 @@ This page lists what the [seeder](/apps/bebbi-bot/seeder-janitor.md) puts into B
 |---|---|
 | `tools/` | Office create and edit tools, web search with review |
 | `functions/` | Filters (`context_usage`, `office_edit_hint`, `subagent_hint`, `citation_cleanup`), the deep research pipe and its Word action |
-| `skills/` | `dokumente-erstellen`, `dokumente-bearbeiten` |
+| `skills/` | `dokumente-erstellen`, `dokumente-bearbeiten`, the [checklist skills](/apps/bebbi-bot/checklists.md) |
 | `prompts/` | `/einfach`, `/email`, `/checkliste` |
 | `tool-servers/` | Five MCP servers |
 | `models/` | The four chat models, Deep Research, two hidden base models |
@@ -188,13 +188,14 @@ The code interpreter runs in the browser, and the [image](/apps/bebbi-bot/image.
 
 ## Prompts
 
-Three slash commands are available to everyone:
+These slash commands are available to everyone:
 
 | Command | Result |
 |---|---|
 | `/einfach` | Rewrites a text in plain language, about CEFR level B1 |
 | `/email` | Drafts a polite email in German |
 | `/checkliste` | Turns a process description into a checklist |
+| `/checkliste-pruefen` | Checks uploaded documents against a checklist, see [Checking against a checklist](/apps/bebbi-bot/checklists.md) |
 
 ## How to add something
 

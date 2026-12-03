@@ -14,6 +14,7 @@ We do not fork Open WebUI. We run the upstream project and add our own pieces ar
 | [Custom image](/apps/bebbi-bot/image.md) | What we change inside the Open WebUI container image, and how each change is checked |
 | [Seeder, janitor and reindex](/apps/bebbi-bot/seeder-janitor.md) | How models, tools and settings get into Open WebUI from git, the daily cleanup job, and the reindex of knowledge bases |
 | [Tools and workspace content](/apps/bebbi-bot/tools.md) | The tools, filters, skills, prompts and MCP servers that ship with Bebbi Bot |
+| [Checking against a checklist](/apps/bebbi-bot/checklists.md) | How Bebbi Bot checks a draft against a checklist with sub-agents and a review, and how teams add their own checklists |
 | [Knowledge bases and citations](/apps/bebbi-bot/knowledge.md) | How documents are extracted, chunked and found, and how every answer points to its passage |
 | [Deep research](/apps/bebbi-bot/deep-research.md) | The research agent, and an explanation of pipes |
 | [Governance manager](/apps/bebbi-bot/governance.md) | Declarations and yearly confirmation of knowledge bases, the directory, the knowledge admin role, chat retention |
