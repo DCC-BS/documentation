@@ -11,7 +11,7 @@ This page lists what the [seeder](/apps/bebbi-bot/seeder-janitor.md) puts into B
 |---|---|
 | `tools/` | Office create and edit tools, web search with review |
 | `functions/` | Filters (`context_usage`, `office_edit_hint`, `subagent_hint`, `citation_cleanup`), the deep research pipe and its Word action |
-| `skills/` | `dokumente-erstellen`, `dokumente-bearbeiten`, the [checklist skills](/apps/bebbi-bot/checklists.md) |
+| `skills/` | `dokumente` (with the files `erzeugen.md` and `bearbeiten.md` in `skills/dokumente/`), `hausstil`, the [checklist skills](/apps/bebbi-bot/checklists.md) |
 | `prompts/` | `/einfach`, `/email`, `/checkliste` |
 | `tool-servers/` | Five MCP servers |
 | `models/` | The four chat models, Deep Research, two hidden base models |
@@ -72,7 +72,7 @@ The tools refuse files they would damage, for example workbooks with charts, piv
 ### Supporting content
 
 * The filter `office_edit_hint` is a global inlet filter. When a .docx, .pptx or .xlsx is attached and the matching edit tool is active, it adds a short note to the request that only the model sees: file name, available tools, and that a change request means returning the changed file. Without it, Gemma 4 often treated the attachment as a source to quote and answered in the chat. In the benchmark, three scenarios failed in every run before the filter.
-* The skills `dokumente-erstellen` and `dokumente-bearbeiten` explain which route to take, which formats suit which purpose and which Python libraries the code interpreter has. The models do not attach them. They see the list of skills and load one when needed. Since Open WebUI 0.12.3 an attached skill goes with its full text into every message, which would cost about 3,000 tokens per turn. In the benchmark, attached and listed-only scored the same, because the tool descriptions and the system prompt carry the same rules.
+* The skill `dokumente` explains which route to take: create, analyse or edit. Its short instructions point to two files the model reads when needed: `erzeugen.md` (formats, the code interpreter and its Python libraries) and `bearbeiten.md` (editing an uploaded file). Until December 2026 these were the two skills `dokumente-erstellen` and `dokumente-bearbeiten`; one skill is listed with about 1,000 fewer characters per request and lets models that use skills pick the right route first. The models do not attach it. They see the list of skills and load one when needed. Since Open WebUI 0.12.3 an attached skill goes with its full text into every message, which would cost about 3,000 tokens per turn. In the benchmark, attached and listed-only scored the same, because the tool descriptions and the system prompt carry the same rules.
 * Two benchmark suites (`benchmarks/office_edit`, `benchmarks/skills`) replay realistic requests against a running Open WebUI and check the traces and the returned files. Run them after changing a tool, a prompt, the model or Open WebUI. See [Testing Bebbi Bot](/evaluation/bebbi-bot.md).
 
 Every Office tool reports its calls to Prometheus: duration, wait for a slot, and the outcome (`ok`, `refused_limit`, `busy`, `error`, `cancelled`). The metrics feed an error-rate alert, so a broken tool shows up before users report it.
