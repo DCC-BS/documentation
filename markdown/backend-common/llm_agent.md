@@ -293,6 +293,7 @@ Every completed run logs an `llm_call` event through the pinned `usage` logger, 
 | `requests` | Number of HTTP requests the run needed |
 | `usage_details_json` | Provider-specific usage breakdown as a JSON string (in production the logger moves the nested `usage_details` dict here) |
 | `finish_reason` | Why the model stopped |
+| `model` | Model name the provider reports on the response; falls back to the configured `llm_model` (e.g. for aborted streams) |
 
 ::: warning Not every mode logs
 `run()`, `stream_list()` and `run_stream_output()` log on completion. `run_stream_events()` — and therefore `run_stream_text()`, which is built on it — does not emit `llm_call`; the usage data is available on the `AgentRunResultEvent` you receive at the end of the event stream.
