@@ -75,6 +75,10 @@ export default withMermaid({
                                 link: "/apps/bebbi-bot/tools.md",
                             },
                             {
+                                text: "Checking against a checklist",
+                                link: "/apps/bebbi-bot/checklists.md",
+                            },
+                            {
                                 text: "Knowledge bases and citations",
                                 link: "/apps/bebbi-bot/knowledge.md",
                             },
