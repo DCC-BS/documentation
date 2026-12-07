@@ -34,7 +34,7 @@ jobs:
                   fetch-depth: 0
             # bun from mise.toml (not "latest")
             - name: Setup mise
-              uses: DCC-BS/ci-workflows/actions/setup-mise@1e0e720b0f5ffbd5101f0bfa8e1d0e2996117a45 # v10.0.7
+              uses: DCC-BS/ci-workflows/actions/setup-mise@734498168d18be2b0c99667aa243faabe6b7f0a5 # v10.0.8
             - name: Setup Pages
               uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
             - name: Install dependencies

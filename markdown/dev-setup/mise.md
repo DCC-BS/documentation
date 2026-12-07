@@ -167,7 +167,7 @@ language-agnostic and driven entirely by the project's `mise.toml`.
 ```yaml
 jobs:
   ci:
-    uses: DCC-BS/ci-workflows/.github/workflows/ci.yml@1e0e720b0f5ffbd5101f0bfa8e1d0e2996117a45 # v10.0.7
+    uses: DCC-BS/ci-workflows/.github/workflows/ci.yml@734498168d18be2b0c99667aa243faabe6b7f0a5 # v10.0.8
 ```
 
 Absent tasks are skipped automatically — there is nothing to configure beyond
