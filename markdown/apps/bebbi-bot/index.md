@@ -51,7 +51,7 @@ Workaround: upload the image into the chat together with the question. If a fact
 
 ## Architecture
 
-The colors show who runs each part. Bebbi Bot itself and the models run on the KDKP. IT BS provides the database, file storage, login and mail. DCC builds and runs the MCP servers for cantonal data. Everything else is an external service on the internet.
+The colors show who runs each part. Bebbi Bot itself and the models run on the KDKP. IT BS provides the database, file storage, login and mail. DCC builds and runs three MCP servers for cantonal data, and two more come from other parts of the canton. Everything else is an external service on the internet.
 
 ```mermaid
 graph TB
@@ -90,16 +90,25 @@ graph TB
         GR[Grosser Rat Geschäfte]
     end
 
+    subgraph CANTON["Other cantonal MCP servers"]
+        direction TB
+        GEO[GeoBS<br/>geo.bs.ch]
+        CAT[Datenkatalog<br/>dataspot]
+    end
+
     subgraph EXT["External services"]
         direction TB
         SERP[Web search API<br/>Serper]
         OCL[Open Case Law]
         ALVA[Alva<br/>bs.ch, by Liip]
+        I14Y[I14Y<br/>BFS]
+        EUR[EUR-Lex]
     end
 
     PG ~~~ S3 ~~~ AAD ~~~ SMTP
     STAT ~~~ DATA ~~~ GR
-    SERP ~~~ OCL ~~~ ALVA
+    GEO ~~~ CAT
+    SERP ~~~ OCL ~~~ ALVA ~~~ I14Y ~~~ EUR
     LLM ~~~ EMB
     DOC ~~~ STT
 
@@ -112,6 +121,7 @@ graph TB
     Jobs -- SQL, S3, mail --> ITBS
     OWUI -- MCP --> DCC
     DR -- MCP --> DCC
+    OWUI -- MCP --> CANTON
     OWUI -- web search, MCP --> EXT
     DR -- web search, MCP --> EXT
 
@@ -119,12 +129,14 @@ graph TB
     classDef itbs fill:#fef3c7,stroke:#b45309,color:#0f172a
     classDef dcc fill:#dcfce7,stroke:#15803d,color:#0f172a
     classDef ext fill:#fee2e2,stroke:#b91c1c,color:#0f172a
+    classDef canton fill:#ede9fe,stroke:#6d28d9,color:#0f172a
     classDef user fill:#f1f5f9,stroke:#475569,color:#0f172a
 
     class OWUI,Jobs,Side,DR,LLM,EMB,DOC,STT kdkp
     class PG,S3,AAD,SMTP itbs
     class STAT,DATA,GR dcc
-    class SERP,OCL,ALVA ext
+    class GEO,CAT canton
+    class SERP,OCL,ALVA,I14Y,EUR ext
     class User user
 
     style KDKP fill:#eff6ff,stroke:#1d4ed8,color:#1d4ed8
@@ -132,6 +144,7 @@ graph TB
     style MODELS fill:#f8fafc,stroke:#60a5fa,stroke-dasharray:4 3,color:#1d4ed8
     style ITBS fill:#fffbeb,stroke:#b45309,color:#b45309
     style DCC fill:#f0fdf4,stroke:#15803d,color:#15803d
+    style CANTON fill:#f5f3ff,stroke:#6d28d9,color:#6d28d9
     style EXT fill:#fef2f2,stroke:#b91c1c,color:#b91c1c
 ```
 
@@ -140,7 +153,8 @@ graph TB
 | Blue | KDKP | The Bebbi Bot deployment (Open WebUI, Redis, Firecrawl, seeder, janitor, reindex, metrics), the deep research service, the language models, embedding, reranker, Docling and Whisper |
 | Amber | IT BS | PostgreSQL, S3, Microsoft Entra ID, mail relay |
 | Green | DCC | The MCP servers for the Statistikportal, the open data portal and the Grosser Rat |
-| Red | External | Serper for web search, Open Case Law, Alva |
+| Purple | Canton, outside DCC | The MCP servers GeoBS (geo.bs.ch) and Datenkatalog (dataspot, hosted in Azure) |
+| Red | External | Serper for web search, Open Case Law, Alva, I14Y of the Federal Statistical Office, EUR-Lex |
 
 What leaves the canton's infrastructure: web search queries (only on the Web Suche models, after the user has reviewed them), the pages Firecrawl loads for them, and tool calls to the external MCP servers. Every MCP call shows in the chat with its arguments.
 
@@ -150,7 +164,7 @@ What leaves the canton's infrastructure: web search queries (only on the Web Suc
 * A [seeder](/apps/bebbi-bot/seeder-janitor.md) that keeps models, tools, functions, skills, prompts, tool servers, group permissions and admin settings in git instead of in the database.
 * A [janitor](/apps/bebbi-bot/seeder-janitor.md#janitor) that deletes what Open WebUI leaves behind, enforces a policy on models users build themselves, deletes old chats after a notice and keeps an audit log of every deletion.
 * A [reindex job](/apps/bebbi-bot/seeder-janitor.md#reindex) that rebuilds all knowledge bases from the original files after a change of chunking, embedding model or Docling.
-* [Tools](/apps/bebbi-bot/tools.md) to create and edit Office files, a web search tool with a review step, and connections to five MCP servers.
+* [Tools](/apps/bebbi-bot/tools.md) to create and edit Office files, a web search tool with a review step, and connections to nine MCP servers.
 * [Retrieval settings and citation fixes](/apps/bebbi-bot/knowledge.md) for knowledge bases, so each badge opens the one passage a statement comes from.
 * A [deep research agent](/apps/bebbi-bot/deep-research.md), connected to Open WebUI through a pipe function.
 * A [governance manager](/apps/bebbi-bot/governance.md) for the DSFA rules on knowledge bases.
