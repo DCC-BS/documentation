@@ -13,7 +13,7 @@ This page lists what the [seeder](/apps/bebbi-bot/seeder-janitor.md) puts into B
 | `functions/` | Filters (`context_usage`, `office_edit_hint`, `subagent_hint`, `citation_cleanup`), the deep research pipe and its Word action |
 | `skills/` | `dokumente` (with the files `erzeugen.md` and `bearbeiten.md` in `skills/dokumente/`), `hausstil`, the [checklist skills](/apps/bebbi-bot/checklists.md) |
 | `prompts/` | `/einfach`, `/email`, `/checkliste` |
-| `tool-servers/` | Five MCP servers |
+| `tool-servers/` | Nine MCP servers |
 | `models/` | The four chat models, Deep Research, two hidden base models |
 
 ## Tools, functions and skills in Open WebUI
@@ -116,17 +116,21 @@ When the model searches twice in one answer, the tool numbers the results of the
 
 ## MCP tool servers
 
-Open WebUI connects to MCP servers over streamable HTTP and offers their tools in the chat. Five are seeded from `tool-servers/`. The name and description are what users see when they switch a server on.
+Open WebUI connects to MCP servers over streamable HTTP and offers their tools in the chat. Nine are seeded from `tool-servers/`. Every user can switch each of them on in a chat. The name and description are what users see when they do.
 
-| Name in the chat | Server | Run by | Who sees it |
-|---|---|---|---|
-| OpenCaseLaw | Swiss federal and cantonal law and court decisions | External | Everyone |
-| Alva | Topics, services, forms and fees on bs.ch, and waste collection zones by street | External (Liip, the MCP server of BaselCityGPT) | Everyone |
-| Statistikportal BS | [Statistik.bs MCP](/mcp/statistik-bs.md): indicators, yearbook tables and publications | DCC | Admins for now |
-| OGD Datenportal | [Data.bs.ch MCP](/mcp/data-bs.md): open government data, ODSQL queries, download links | DCC | Admins for now |
-| Grosser Rat Geschäfte | [Grosser Rat MCP](/mcp/grosser-rat.md): business items, motions, minutes since 1973 | DCC | Admins for now |
+| Name in the chat | Server | Run by |
+|---|---|---|
+| OpenCaseLaw | Swiss federal and cantonal law and court decisions | External |
+| Alva | Topics, services, forms and fees on bs.ch, and waste collection zones by street | External (Liip, the MCP server of BaselCityGPT) |
+| Statistikportal BS | [Statistik.bs MCP](/mcp/statistik-bs.md): indicators, yearbook tables and publications | DCC |
+| OGD Datenportal | [Data.bs.ch MCP](/mcp/data-bs.md): open government data, ODSQL queries, download links | DCC |
+| Grosser Rat Geschäfte | [Grosser Rat MCP](/mcp/grosser-rat.md): business items, motions, minutes since 1973 | DCC |
+| GeoBS | Geodata of Basel-Stadt: addresses, parcels, buildings, ÖREB extracts, map links | Canton (geo.bs.ch) |
+| Datenkatalog | The canton's data catalogue (dataspot): datasets, terms, systems and how they relate | Canton (dataspot) |
+| I14Y (BFS) | The Swiss interoperability platform I14Y: datasets, data services, concepts, code lists, public services | Federal Statistical Office |
+| EUR-Lex | EU legislation, treaties, case law of the Court of Justice, EuroVoc terms | External |
 
-The three DCC servers are seeded without access grants until they leave the test phase.
+GeoBS gets the header `X-GeoBS-Client: bebbi-bot`, so geo.bs.ch can tell Bebbi Bot's calls apart. The Datenkatalog needs an access key in the header `dataspot-access-key`. The seeder takes it from the Key Vault and leaves the server out on a stage without the key. The access key belongs to one dataspot user, so every user sees what that user may see.
 
 OpenCaseLaw offers 42 tools. The connection passes 10 of them (`function_name_filter_list`):
 
@@ -140,7 +144,7 @@ Every search tool comes with its get tool. Left out: the tools that send a draft
 Open WebUI only turns the results of its own retrieval tools into citation sources. For MCP results the [custom image](/apps/bebbi-bot/image.md#mcp-citations-instructions-and-retries) adds this:
 
 * **Citation badges.** Each result item with a public URL becomes a source: a Geschäft, decision, article, dataset, indicator or bs.ch page. The model cites it as `[n]` and the chat shows a badge that opens the source. The label comes from the server's `citation_label`, or from rules in the image where a server has none yet.
-* **Own instructions.** A server's `instructions` land in every system message. Open Case Law sends 25,794 characters of house rules, including a mandatory Markdown link for every decision. The image replaces the instructions of all five servers with short German texts of about 1,100 to 1,700 characters: which tool for what, cite with `[n]`, `[1]` also for a single source, no number where there is no source.
+* **Own instructions.** A server's `instructions` land in every system message. Open Case Law sends 25,794 characters of house rules, including a mandatory Markdown link for every decision. The image replaces the instructions of Open Case Law, Alva and the three DCC servers with short German texts of about 1,100 to 4,000 characters: which tool for what, cite with `[n]`, `[1]` also for a single source, no number where there is no source.
 * **Cleanup.** The global filter `citation_cleanup` removes every `[n]` without a source after an answer: a count in brackets, an internal document number, a list position past the last source. Where the model wrote a source's label in brackets instead of its number, the filter puts the number in.
 
 For MCP results, about 75 to 100 % of answers that have sources cite with `[n]`, depending on the server. An end-to-end suite (115 scenarios over all tools of the four citation servers) checks this before a change goes live.

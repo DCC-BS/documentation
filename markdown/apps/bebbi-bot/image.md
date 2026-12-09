@@ -135,6 +135,8 @@ Three hooks change how Open WebUI cites and searches knowledge bases and files. 
 
 The [governance manager](/apps/bebbi-bot/governance.md) is a page inside Open WebUI. Its frontend is a Nuxt app in `governance_ui/`, compiled during the image build and served by Open WebUI. Its API, policy and database tables live in `image/site-packages/bebbi_bot_governance/`. The tables carry the prefix `bebbi_bot_`, so the janitor's scans and Open WebUI's migrations leave them alone.
 
+The page grants and takes back the knowledge admin role itself: it adds the signed-in user to the Entra group `AP_PD-StatA_OpenWebUi-KnowledgeAdmin`, or removes them when they hand the role back. It signs in as its own app registration, `bebbi-group-provisioner`, with a certificate from the Key Vault. The app holds no Graph permission. A custom Entra role, scoped to an administrative unit that contains only this group, lets it change the group's members and nothing else. The startup log names the certificate and its expiry date. Without that configuration, DCC grants the role by hand as before.
+
 ## Other changes
 
 * **Delivery route for deep research.** One extra API route that lets the research service write a finished report into a user's chat at night. See [Deep research](/apps/bebbi-bot/deep-research.md#delivering-the-report).

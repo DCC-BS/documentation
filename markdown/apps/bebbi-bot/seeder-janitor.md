@@ -66,7 +66,7 @@ The id comes from the file name. Tools and functions get `[a-z0-9_]`, because Op
 * **Tool servers are a decision per server.** They are exempt from the public grant. Each file states its own access grants, and an empty list means admins only.
 * **Deletes only on request.** Removing a file does not remove the resource. To delete a retired resource, list it in `removed.json`. The seeder deletes each listed resource that still exists. An entry for a resource that is still declared is an error and fails a unit test, so a name cannot be retired and re-added at the same time.
 * **Retries only where safe.** The API client repeats a request after a timeout, a dropped connection or a 502, 503 or 504, at most twice. It repeats only requests that do the same when sent twice: reads, updates and whole-config writes. A create is sent once.
-* **No secrets in the content folder.** The files are plain text in git and in the image.
+* **No secrets in the content folder.** The files are plain text in git and in the image. A value that needs a secret is written as `"${NAME}"`: a valve of a function, or the key or a header of a tool server. The seeder fills it from the environment variable `NAME` of its Job, which the deployment takes from the Key Vault. `requires_env` leaves a file out on a stage that lacks the variable, for example the Deep Research pipe without its service token or the Datenkatalog server without its access key.
 
 ### Settings we own
 
