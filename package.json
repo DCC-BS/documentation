@@ -4,7 +4,7 @@
     "type": "module",
     "private": true,
     "devDependencies": {
-        "@biomejs/biome": "2.6.9",
+        "@biomejs/biome": "2.6.10",
         "@types/bun": "latest",
         "mermaid": "12.4.1",
         "playwright": "^1.57.0",
