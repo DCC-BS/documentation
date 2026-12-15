@@ -12,7 +12,6 @@ A `docling-serve` image with the DCC docling plugins and a few patches for speed
 - **Fewer Garbage Collections:** The PDF pipeline runs Python's garbage collector less often and freezes the loaded models, so a 600-page PDF no longer stalls for seconds while the collector walks the heap. Output is unchanged.
 - **Word's Symbol and Wingdings Bullets:** PDFs exported from Word often carry private-use code points (U+F0B7, U+F0A7, …) instead of bullets. The image counts them as list markers, so the list item's text no longer starts with an invisible character.
 - **Legacy Office Files:** `.doc`, `.rtf`, `.xls` and `.ppt` work: docling converts them with LibreOffice, which the image includes (the container needs a writable `/tmp`).
-- **Fonts for PDFs Without Embedded Fonts:** docling renders each page for layout and OCR. Since v1.42.0 the upstream image has no fonts, so text in a font the PDF does not embed (often Arial or Times New Roman) is drawn as empty boxes and layout gets worse. The image installs DejaVu, Liberation, Carlito and Caladea.
 - **RapidOCR on the GPU:** CUDA images ship `onnxruntime-gpu`, so the default OCR engine runs on the GPU instead of the CPU.
 - **Quiet Health Probes:** `GET /health` requests are not logged. Disable with `DCC_MUTE_HEALTH_LOGS=0`.
 - **Multi-Environment Support:** Images for CPU (amd64, arm64) and CUDA 13.2 (`-cu132`, also published as `-cu13`). The CUDA images need NVIDIA driver 580 or newer.
@@ -47,10 +46,14 @@ The plugins read their own variables, listed on their pages.
 
 ## Releases
 
-Images are published to `ghcr.io/dcc-bs/dcc-docling-serve[-cpu|-cu13|-cu132]` by a manually dispatched workflow that takes a docling-serve release tag. Our image gets the same tag: `dcc-docling-serve:v1.42.0` is docling-serve v1.42.0 with our plugins and patches.
+Images are published to `ghcr.io/dcc-bs/dcc-docling-serve[-cpu|-cu13|-cu132]` by a manually dispatched workflow that takes a docling-serve release tag. Our image gets the same tag: `dcc-docling-serve:v1.43.0` is docling-serve v1.43.0 with our plugins and patches.
 
 Since v1.37.0 the image no longer patches OCR for vector shapes: docling 2.136 fixed it upstream, so table rules, underlines and background fills no longer send regions with PDF text to OCR. `DCC_OCR_IGNORE_SHAPES` has no effect any more.
 
 v1.39.0 comes with docling-parse 7.27, which renders scanned PDF pages a little differently for OCR: the OCR text of scans changes slightly, and notes on some plan drawings that were lost before are now read.
 
 v1.42.0 follows upstream to a new base image (CentOS Stream 10, Python 3.14) and to a single CUDA build. `-cu128` and `-cu130` end at v1.41.0: use `-cu13`, the CUDA 13.x build of each release (today the same image as `-cu132`). LibreOffice now comes from The Document Foundation's packages, because the new base has none.
+
+v1.43.0 no longer installs its own fonts. The v1.42.0 base image had none, so text in a font the PDF does not embed (often Arial or Times New Roman) was drawn as empty boxes, and our v1.42.0 image added DejaVu, Liberation, Carlito and Caladea. Upstream ships DejaVu Sans again, and the image uses it. Such text is now drawn in DejaVu Sans instead of Liberation Sans, so headings, captions and tables of these PDFs can come out slightly different from v1.42.0.
+
+Two upstream changes in v1.43.0 matter for clients. A request whose source or target is S3, Google Cloud Storage, Azure Blob, Google Drive or OpenSearch must carry its own credentials, otherwise it gets a 422 (`DOCLING_SERVE_ALLOW_SERVER_IDENTITY_FOR_TASKS=true` allows the server's identity again). The new extraction endpoint `POST /v1/extract/source/async` fills a JSON schema from a document with a VLM. Only the Ray engine runs it. With the default `local` engine it answers 501.
