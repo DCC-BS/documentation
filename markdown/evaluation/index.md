@@ -31,7 +31,6 @@ The list of models we run today is on [Models & APIs](/infrastructure/models). O
 - We don't publish our own test data, or anything made from it item by item: transcripts, model outputs, scores of single recordings or documents. For tests on our own data, [Test results](/evaluation/results) shows one total per model.
 - Results for anonymisation, decision models and load tests aren't on the results page yet.
 - We also test models that find personal data in texts (for anonymisation) and models that support decisions. That test code isn't public yet.
-- The test suites of Bebbi Bot are in an internal repository of IT BS. We describe them, but the code isn't public.
 - We judge synthetic voices by listening to them, following a written checklist. We have no automatic score for voices.
 - The governance board doesn't exist yet.
 - When we last switched models, we didn't record every measurement we should have. The [decision record](/evaluation/lifecycle#model-decision-record) now asks for all of them.

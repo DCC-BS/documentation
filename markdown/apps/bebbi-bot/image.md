@@ -5,7 +5,7 @@ editLink: true
 
 # Custom image
 
-Bebbi Bot runs `ghcr.io/fd-itbs/open-webui`, built from the `image/` folder of the `kdkp-open-web-ui` repository on top of upstream's slim image (`ghcr.io/open-webui/open-webui:<version>-slim`). A GitHub workflow builds it by hand with the upstream release tag, for example `v0.12.4`. The same run builds the [seeder image](/apps/bebbi-bot/seeder-janitor.md). Tags and rollout are on [Repository and releases](/apps/bebbi-bot/repository.md#releases).
+Bebbi Bot runs `ghcr.io/dcc-bs/open-webui`, built from the `image/` folder of the [bebbi-bot](https://github.com/DCC-BS/bebbi-bot) repository on top of upstream's slim image (`ghcr.io/open-webui/open-webui:<version>-slim`). A GitHub workflow builds it by hand with the upstream release tag, for example `v0.12.4`. The same run builds the [seeder image](/apps/bebbi-bot/seeder-janitor.md). Tags and rollout are on [Repository and releases](/apps/bebbi-bot/repository.md#releases).
 
 We never edit Open WebUI's source files. The image adds files and hooks. A hook is a Python module that runs when a given Open WebUI module is imported, and wraps or replaces a function in it. All hooks live in `image/site-packages/` and register from one table in `sitecustomize.py`. The only other build step adds Python packages for the in-browser code interpreter.
 
@@ -53,10 +53,6 @@ We use none of what the standard image adds. Embeddings, reranking, document ext
 | File storage | S3 |
 
 The server runs as an unprivileged user. It owns only the data volume and the static folder Open WebUI writes at startup. The application code and our hooks stay owned by root, so the server process cannot change them. Python bytecode is compiled at build time for the same reason.
-
-## Root certificates and proxy
-
-The IT BS root certificates are installed in the image, so Open WebUI trusts the internal endpoints: `*.bs.ch`, the S3 service and the KDKP gateway. The image also sets the corporate proxy and the list of hosts that bypass it.
 
 ## Python packages in the browser
 

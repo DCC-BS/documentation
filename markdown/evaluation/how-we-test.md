@@ -38,7 +38,7 @@ Do our apps still work correctly with the new model?
 - [text-mate-backend](https://github.com/DCC-BS/text-mate-backend/tree/main/evals) tests the advice and simplification features of TextMate.
 - [transcribo-backend](https://github.com/DCC-BS/transcribo-backend) and [bs-translator-backend](https://github.com/DCC-BS/bs-translator-backend) have tests that also run against a live model.
 - [deep-research-evaluation](https://github.com/DCC-BS/deep-research-evaluation) tests the research assistant in Bebbi Bot. It also runs a local copy of the production model stack, which the Bebbi Bot suites below use.
-- Bebbi Bot has its own suites in the internal kdkp-open-web-ui repository. [Testing Bebbi Bot](/evaluation/bebbi-bot) describes each one. In short:
+- Bebbi Bot has its own suites in the [bebbi-bot](https://github.com/DCC-BS/bebbi-bot) repository. [Testing Bebbi Bot](/evaluation/bebbi-bot) describes each one. In short:
   - `tests/e2e/mcp_citations/` asks 115 questions over all tools of the MCP servers in the real chat interface and checks that every `[n]` opens the right source.
   - `tests/e2e/rag_citations/` does the same for knowledge bases, files, web search and sub-agents, and measures how many facts the search finds.
   - `benchmarks/office_edit/` and `benchmarks/skills/` send realistic requests for Word, PowerPoint and Excel files and check the files that come back.
@@ -63,4 +63,3 @@ How does the model behave in real work? For a while the old and the new model ru
 - For synthetic voices we have only our ears and the checklist.
 - Round 5 depends on people paying attention in daily use.
 - Some of the repositories above contain more detailed results from earlier work. [Test results](/evaluation/results) brings the main numbers together.
-- The Bebbi Bot suites are in an internal repository, so you can't run them. They use public or made-up material, so the Bebbi Bot pages show some of their numbers.
