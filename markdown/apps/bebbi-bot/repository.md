@@ -118,12 +118,12 @@ A rollback is the revert of that one line.
 
 Open WebUI releases often, and each release can move code that one of our hooks patches. An upgrade is therefore a routine with a written record, not a version bump.
 
-1. **Recon.** A script collects what changed between the two releases: the changelog, new and removed environment variables with their defaults, variables our values set that upstream no longer reads, new slim gates, new built-in tools, database migrations and the matching Helm chart version.
-2. **Dossier.** One file per version in `docs/upgrades/` of the internal repository `bebbibot-internal` (for example `v0.12.4.md`). Every changelog entry that touches something we use is marked act, verify or not applicable, with one line of reason. Every new setting is marked with the value we set or why the default is fine.
+1. **Recon.** A script collects what changed between the two releases: the changelog, new and removed environment variables with their defaults, variables our values set that upstream no longer reads, new slim gates, new built-in tools, database migrations, changes to upstream's license and the matching Helm chart version.
+2. **Dossier.** One file per version (for example `v0.12.4.md`). The dossiers hold replica counts and rollout details, so they are in our private results repository `ai-model-evaluation-results`, not in the public one. Every changelog entry that touches something we use is marked act, verify or not applicable, with one line of reason. Every new setting is marked with the value we set or why the default is fine.
 3. **Workstreams.** The work splits into slices with their own branch: image and hooks, seeder and janitor, Helm values, Office tools and skills, deep research. Each slice works through the upstream checklist in the matching page of `docs/` and returns evidence: a test run, a log line, a diff.
 4. **Verify.** Every claim in the dossier gets the command that proved it. A surface the upgrade changed that no test covers gets a new test first.
 5. **Ship.** Build the image, bump both tags in the k8s repository, roll out test, then uat, then prod.
 
 Two rules come from earlier upgrades. Open WebUI 0.12 changed the database schema and could not run old and new pods side by side, so a major upgrade stops all pods and lets one pod run the migration (the steps are in the README of the k8s app). And the janitor's model policy names every built-in tool, because Open WebUI treats an unknown tool as enabled. A test fails for each new built-in tool the policy does not name.
 
-The routine is a Claude Code skill (`.claude/skills/owui-upgrade/`) with the dossier template and the recon script. It lives in `bebbibot-internal`, next to the dossiers.
+The routine is a Claude Code skill in the repository (`.claude/skills/owui-upgrade/`) with the dossier template and the recon script. It also checks the license: our copies of the Open WebUI license text, the list of upstream code in `NOTICE` and the branding rule.
