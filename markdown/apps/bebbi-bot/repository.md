@@ -12,8 +12,6 @@ Everything we add to Open WebUI lives in one public repository, [DCC-BS/bebbi-bo
 | `ghcr.io/dcc-bs/open-webui:<version>-slim-…` | `image/`, `governance_ui/` | The Open WebUI pods |
 | `ghcr.io/dcc-bs/open-webui-seeder:…` | `seeder/` | The seeder Job, the janitor CronJob and the reindex CronJob |
 
-Both packages are public, so a cluster pulls them without a pull secret.
-
 ## Folder structure
 
 The repository is split by where the code ends up. A folder maps to one image, or to tests and tools that never ship.
@@ -48,7 +46,7 @@ Some details that matter when you work in it:
 
 * **`image/site-packages/` mirrors the image.** The folder has the same layout as the image's `site-packages`, so a hook imports another hook by the same name in the tests and in production. `pyproject.toml` puts the folder on the test path.
 * **Tests mirror the code.** `tests/image/` tests the hooks, `tests/seeder/` the seeder and janitor (with `content/` for the seeded tools and functions), `tests/benchmarks/` the scoring code of the benchmarks. The tests stub Open WebUI modules, so `uv run pytest` runs without an Open WebUI install.
-* **The seeder image needs one folder from outside `seeder/`.** The Docker build gets `image/site-packages/bebbi_bot_governance/` as an extra build context. The janitor shares the governance policy (deadlines, intervals) with the governance page, so both read it from one module.
+* **The seeder image needs files from outside `seeder/`.** The Docker build gets two extra build contexts: `image/site-packages/bebbi_bot_governance/` and the repository root, for the license texts. The janitor shares the governance policy (deadlines, intervals) with the governance page, so both read it from one module.
 * **Seeded plugins only import inside Open WebUI.** Type checking with ty covers the shipped code in `image/` and `seeder/kdkp_seeder/`, not the plugins under `seeder/content/`.
 
 ### Tests and benchmarks
@@ -84,7 +82,7 @@ The end-to-end suites and most benchmarks need a model. They use the local stack
 
 ## CI
 
-Four GitHub workflows build and check the two images. The two build workflows run `mise run ci` first.
+Four GitHub workflows build and check the two images. The two build workflows call `ci.yml` first.
 
 | Workflow | When | What |
 |---|---|---|
@@ -93,7 +91,7 @@ Four GitHub workflows build and check the two images. The two build workflows ru
 | `build-seeder.yml` | Every merge to `main` that touches `seeder/`, or by hand | Builds and pushes the seeder image |
 | `build-and-push.yml` | By hand, with an Open WebUI release tag such as `v0.12.4` | Builds and pushes the Open WebUI image, and the seeder with it |
 
-The workflows install mise with its official installer instead of a marketplace action, because the enterprise policy blocks third-party and cross-organization actions and workflows.
+`ci.yml` calls the shared workflow of [DCC-BS/ci-workflows](https://github.com/DCC-BS/ci-workflows), which runs `mise run ci-check` and `mise run test:unit`, like our other repositories. A second job runs what needs a Postgres, the slow tests and the checks of the deep research pipe. The other workflows install their tools with the `setup-mise` action of the same repository.
 
 ## Releases
 
