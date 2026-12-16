@@ -160,7 +160,7 @@ What leaves the canton's infrastructure: web search queries (only on the Web Suc
 
 ## What we add on top of Open WebUI
 
-* A [custom container image](/apps/bebbi-bot/image.md) built on upstream's slim image. It adds root certificates, Python packages for the in-browser code runner, the canton's Office templates, a nested-group login fix for Entra ID, citation badges for MCP servers and knowledge bases, a Docling loader that survives long conversions, the governance page, a CSP report endpoint and tool metrics. Each change is a small hook that fails loudly when upstream code moves.
+* A [custom container image](/apps/bebbi-bot/image.md) built on upstream's slim image. It adds Python packages for the in-browser code runner, the canton's Office templates, a nested-group login fix for Entra ID, citation badges for MCP servers and knowledge bases, a Docling loader that survives long conversions, the governance page, a CSP report endpoint and tool metrics. Each change is a small hook that fails loudly when upstream code moves.
 * A [seeder](/apps/bebbi-bot/seeder-janitor.md) that keeps models, tools, functions, skills, prompts, tool servers, group permissions and admin settings in git instead of in the database.
 * A [janitor](/apps/bebbi-bot/seeder-janitor.md#janitor) that deletes what Open WebUI leaves behind, enforces a policy on models users build themselves, deletes old chats after a notice and keeps an audit log of every deletion.
 * A [reindex job](/apps/bebbi-bot/seeder-janitor.md#reindex) that rebuilds all knowledge bases from the original files after a change of chunking, embedding model or Docling.
