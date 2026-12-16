@@ -7,7 +7,7 @@ editLink: true
 
 Open WebUI stores its models, tools, functions, skills, prompts and most admin settings in the database and has no way to load them from files. Without extra work, the configuration of Bebbi Bot would exist only in a database that someone edited through the admin UI. Open WebUI also never cleans up after itself, and its own reindex of knowledge bases loses the page numbers of PDFs.
 
-Three programs close those gaps. All three ship in one image, `ghcr.io/fd-itbs/open-webui-seeder`, built from the `seeder/` folder of the `kdkp-open-web-ui` repository. Each has a small entry point (`seed.py`, `janitor.py`, `reindex.py`), and their code lives in the package `seeder/kdkp_seeder/`.
+Three programs close those gaps. All three ship in one image, `ghcr.io/dcc-bs/open-webui-seeder`, built from the `seeder/` folder of the [bebbi-bot](https://github.com/DCC-BS/bebbi-bot) repository. Each has a small entry point (`seed.py`, `janitor.py`, `reindex.py`), and their code lives in the package `seeder/kdkp_seeder/`.
 
 | Program | Runs as | When | Job |
 |---|---|---|---|

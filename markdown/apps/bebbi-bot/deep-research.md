@@ -170,7 +170,7 @@ uv run python scripts/sync_deep_research.py check               # also in CI: fa
 uv run python scripts/sync_deep_research.py update --ref v1.2.2  # take a release
 ```
 
-`check` also prints a notice when a newer release exists. Nothing syncs automatically, because GitHub Actions may not open pull requests in the IT BS organization. When a release changes the service contract, deploy the job service of the same version at the same time.
+`check` also prints a notice when a newer release exists. Nothing syncs automatically: a person runs `update` and opens the pull request. When a release changes the service contract, deploy the job service of the same version at the same time.
 
 CI also loads both functions inside the built image and imports every Open WebUI module they use, including the imports inside functions. A renamed internal then fails the build instead of the Word download.
 

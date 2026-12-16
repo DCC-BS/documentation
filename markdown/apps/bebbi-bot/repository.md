@@ -5,19 +5,21 @@ editLink: true
 
 # Repository and releases
 
-Everything we add to Open WebUI lives in one repository, `FD-ITBS/kdkp-open-web-ui`. It builds two images and holds the tests and benchmarks that check them. The Kubernetes side lives in `kdkp-kiw-k8s-config` (see [Deployment](/apps/bebbi-bot/index.md#deployment)).
+Everything we add to Open WebUI lives in one public repository, [DCC-BS/bebbi-bot](https://github.com/DCC-BS/bebbi-bot). It builds two images and holds the tests and benchmarks that check them. Our code is under the MIT license. Open WebUI, which the image builds on, keeps its own license, named in the repository's `NOTICE` file. Until December 2026 the code lived in the internal repository `FD-ITBS/kdkp-open-web-ui`; the public history starts with the open-source release. The Kubernetes side lives in `kdkp-kiw-k8s-config` (see [Deployment](/apps/bebbi-bot/index.md#deployment)).
 
 | Image | Built from | Runs as |
 |---|---|---|
-| `ghcr.io/fd-itbs/open-webui:<version>-slim-…` | `image/`, `governance_ui/` | The Open WebUI pods |
-| `ghcr.io/fd-itbs/open-webui-seeder:…` | `seeder/` | The seeder Job, the janitor CronJob and the reindex CronJob |
+| `ghcr.io/dcc-bs/open-webui:<version>-slim-…` | `image/`, `governance_ui/` | The Open WebUI pods |
+| `ghcr.io/dcc-bs/open-webui-seeder:…` | `seeder/` | The seeder Job, the janitor CronJob and the reindex CronJob |
+
+Both packages are public, so a cluster pulls them without a pull secret.
 
 ## Folder structure
 
 The repository is split by where the code ends up. A folder maps to one image, or to tests and tools that never ship.
 
 ```text
-kdkp-open-web-ui/
+bebbi-bot/
 ├── image/                     Open WebUI image
 │   ├── Dockerfile             built with the repository root as context
 │   ├── build/                 build time only: Pyodide wheel overlay and code interpreter prompt
@@ -34,19 +36,19 @@ kdkp-open-web-ui/
 │   ├── seed.py, janitor.py, reindex.py   entry points
 │   ├── kdkp_seeder/           their code: API client, seeding, reindex, janitor/ (one module per step)
 │   └── content/               everything that gets seeded, one file per resource
-├── assets/                    root certificates and icons, used by both images
+├── assets/                    icons
 ├── tests/                     unit tests mirroring image/, seeder/, benchmarks/ and scripts/
 │   └── e2e/                   end-to-end suites against a running stack
 ├── benchmarks/                measurements against a real model or under load
 ├── scripts/                   sync and check of the deep research pipe
-└── docs/                      one page per hook or feature, upgrade dossiers in docs/upgrades/
+└── docs/                      one page per hook or feature
 ```
 
 Some details that matter when you work in it:
 
 * **`image/site-packages/` mirrors the image.** The folder has the same layout as the image's `site-packages`, so a hook imports another hook by the same name in the tests and in production. `pyproject.toml` puts the folder on the test path.
 * **Tests mirror the code.** `tests/image/` tests the hooks, `tests/seeder/` the seeder and janitor (with `content/` for the seeded tools and functions), `tests/benchmarks/` the scoring code of the benchmarks. The tests stub Open WebUI modules, so `uv run pytest` runs without an Open WebUI install.
-* **The seeder image needs two folders from outside `seeder/`.** The Docker build gets `assets/` and `image/site-packages/bebbi_bot_governance/` as extra build contexts. The janitor shares the governance policy (deadlines, intervals) with the governance page, so both read it from one module.
+* **The seeder image needs one folder from outside `seeder/`.** The Docker build gets `image/site-packages/bebbi_bot_governance/` as an extra build context. The janitor shares the governance policy (deadlines, intervals) with the governance page, so both read it from one module.
 * **Seeded plugins only import inside Open WebUI.** Type checking with ty covers the shipped code in `image/` and `seeder/kdkp_seeder/`, not the plugins under `seeder/content/`.
 
 ### Tests and benchmarks
@@ -82,7 +84,7 @@ The end-to-end suites and most benchmarks need a model. They use the local stack
 
 ## CI
 
-Four GitHub workflows. All of them run `mise run ci` first.
+Four GitHub workflows build and check the two images. The two build workflows run `mise run ci` first.
 
 | Workflow | When | What |
 |---|---|---|
@@ -91,7 +93,7 @@ Four GitHub workflows. All of them run `mise run ci` first.
 | `build-seeder.yml` | Every merge to `main` that touches `seeder/`, or by hand | Builds and pushes the seeder image |
 | `build-and-push.yml` | By hand, with an Open WebUI release tag such as `v0.12.4` | Builds and pushes the Open WebUI image, and the seeder with it |
 
-The workflows install mise with its official installer instead of a marketplace action, because the enterprise policy only allows actions from FD-ITBS and an allowlist.
+The workflows install mise with its official installer instead of a marketplace action, because the enterprise policy blocks third-party and cross-organization actions and workflows.
 
 ## Releases
 
@@ -104,9 +106,11 @@ Every build gets a tag that is never pushed twice:
 
 The build time is UTC in `YYYYMMDDHHMM`, so tags sort by time. The k8s values pin the tag together with its digest (`<tag>@sha256:<digest>`), which the build prints in its run summary. Test, uat and prod therefore run exactly the image that was tested, even if a moving tag changes.
 
+The first build for an Open WebUI version also creates the git tag and the GitHub release `v<version>`. Later builds of the same version add image tags only.
+
 A content change goes out like this:
 
-1. Merge the change in `kdkp-open-web-ui`. CI builds the seeder image.
+1. Merge the change in `bebbi-bot`. CI builds the seeder image.
 2. Renovate opens a pull request in `kdkp-kiw-k8s-config` that sets `seeder.image.tag` to the new tag and digest. You can also set it by hand from the run summary.
 3. The merge changes the values, ArgoCD syncs and runs the seeder Job.
 
@@ -117,11 +121,11 @@ A rollback is the revert of that one line.
 Open WebUI releases often, and each release can move code that one of our hooks patches. An upgrade is therefore a routine with a written record, not a version bump.
 
 1. **Recon.** A script collects what changed between the two releases: the changelog, new and removed environment variables with their defaults, variables our values set that upstream no longer reads, new slim gates, new built-in tools, database migrations and the matching Helm chart version.
-2. **Dossier.** One file per version in `docs/upgrades/` (for example `v0.12.4.md`). Every changelog entry that touches something we use is marked act, verify or not applicable, with one line of reason. Every new setting is marked with the value we set or why the default is fine.
+2. **Dossier.** One file per version in `docs/upgrades/` of the internal repository `bebbibot-internal` (for example `v0.12.4.md`). Every changelog entry that touches something we use is marked act, verify or not applicable, with one line of reason. Every new setting is marked with the value we set or why the default is fine.
 3. **Workstreams.** The work splits into slices with their own branch: image and hooks, seeder and janitor, Helm values, Office tools and skills, deep research. Each slice works through the upstream checklist in the matching page of `docs/` and returns evidence: a test run, a log line, a diff.
 4. **Verify.** Every claim in the dossier gets the command that proved it. A surface the upgrade changed that no test covers gets a new test first.
 5. **Ship.** Build the image, bump both tags in the k8s repository, roll out test, then uat, then prod.
 
 Two rules come from earlier upgrades. Open WebUI 0.12 changed the database schema and could not run old and new pods side by side, so a major upgrade stops all pods and lets one pod run the migration (the steps are in the README of the k8s app). And the janitor's model policy names every built-in tool, because Open WebUI treats an unknown tool as enabled. A test fails for each new built-in tool the policy does not name.
 
-The repository ships the routine as a Claude Code skill (`.claude/skills/owui-upgrade/`), with the dossier template and the recon script.
+The routine is a Claude Code skill (`.claude/skills/owui-upgrade/`) with the dossier template and the recon script. It lives in `bebbibot-internal`, next to the dossiers.

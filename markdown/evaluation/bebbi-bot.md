@@ -2,7 +2,7 @@
 
 [Bebbi Bot](/apps/bebbi-bot/index.md) is our chat assistant, built on Open WebUI. A new model, a new Open WebUI version or a changed tool can break it in ways a general test never shows: a file that comes back without its table, a citation that opens the wrong law, an answer that slides into Chinese in the middle of a German word. So Bebbi Bot has its own test suites. They belong to round 3 (tests in our apps) and round 4 (load tests) of [How we test](/evaluation/how-we-test).
 
-The suites live in the `kdkp-open-web-ui` repository of IT BS, which isn't public. This page describes what each one checks and which decisions came out of it. Unlike the model evaluation, these suites run on public or made-up material: Basel-Stadt and federal laws, synthetic administrative documents, public open data. The [Bebbi Bot pages](/apps/bebbi-bot/knowledge.md#measurements) show some of the numbers.
+The suites live in the public [bebbi-bot](https://github.com/DCC-BS/bebbi-bot) repository, next to the code they test. This page describes what each one checks and which decisions came out of it. Unlike the model evaluation, these suites run on public or made-up material: Basel-Stadt and federal laws, synthetic administrative documents, public open data. The [Bebbi Bot pages](/apps/bebbi-bot/knowledge.md#measurements) show some of the numbers.
 
 ## Where the suites live
 

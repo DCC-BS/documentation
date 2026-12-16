@@ -18,7 +18,7 @@ We do not fork Open WebUI. We run the upstream project and add our own pieces ar
 | [Knowledge bases and citations](/apps/bebbi-bot/knowledge.md) | How documents are extracted, chunked and found, and how every answer points to its passage |
 | [Deep research](/apps/bebbi-bot/deep-research.md) | The research agent, and an explanation of pipes |
 | [Governance manager](/apps/bebbi-bot/governance.md) | Declarations and yearly confirmation of knowledge bases, the directory, the knowledge admin role, chat retention |
-| [Repository and releases](/apps/bebbi-bot/repository.md) | Folder structure of `kdkp-open-web-ui`, local development, CI, image tags and the upgrade routine |
+| [Repository and releases](/apps/bebbi-bot/repository.md) | Folder structure of the `bebbi-bot` repository, local development, CI, image tags and the upgrade routine |
 
 ## What users see
 
@@ -199,8 +199,8 @@ Both images are pinned by tag and digest in the values, for example `v0.12.4-sli
 | Repository | Content |
 |---|---|
 | `FD-ITBS/kdkp-kiw-k8s-config` | Helm chart and values of all stages |
-| `FD-ITBS/kdkp-open-web-ui` | Custom image, governance page, seeder, janitor, reindex, all seeded content, tests and benchmarks. Layout on [Repository and releases](/apps/bebbi-bot/repository.md) |
+| [DCC-BS/bebbi-bot](https://github.com/DCC-BS/bebbi-bot) | Custom image, governance page, seeder, janitor, reindex, all seeded content, tests and benchmarks. Layout on [Repository and releases](/apps/bebbi-bot/repository.md) |
 | [DCC-BS/bebbi-deep-research](https://github.com/DCC-BS/bebbi-deep-research) | Research service and the pipe |
 | [DCC-BS/deep-research-evaluation](https://github.com/DCC-BS/deep-research-evaluation) | Local copy of the production model stack, used for evaluations and end-to-end tests |
 
-The two `FD-ITBS` repositories are internal to the IT BS GitHub organization.
+`FD-ITBS/kdkp-kiw-k8s-config` is internal to the IT BS GitHub organization. The other three repositories are public.

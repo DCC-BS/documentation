@@ -5,7 +5,7 @@ editLink: true
 
 # Tools and workspace content
 
-This page lists what the [seeder](/apps/bebbi-bot/seeder-janitor.md) puts into Bebbi Bot on top of stock Open WebUI. The source of every item is a file under `seeder/content/` in the `kdkp-open-web-ui` repository.
+This page lists what the [seeder](/apps/bebbi-bot/seeder-janitor.md) puts into Bebbi Bot on top of stock Open WebUI. The source of every item is a file under `seeder/content/` in the [bebbi-bot](https://github.com/DCC-BS/bebbi-bot) repository.
 
 | Folder | Content |
 |---|---|
@@ -189,7 +189,7 @@ flowchart LR
 
 GLiNER also flags public persons. "Interpellation von Grossrätin Sarah Wyss" asks the user, too. A server whose queries are mostly about public persons can be left out of the check.
 
-The check is off by default (`DCC_ENABLE_PII_TOOL_APPROVAL`). Details, settings and the test cases are in `docs/pii-tool-approval.md` of the `kdkp-open-web-ui` repository.
+The check is off by default (`DCC_ENABLE_PII_TOOL_APPROVAL`). Details, settings and the test cases are in [`docs/pii-tool-approval.md`](https://github.com/DCC-BS/bebbi-bot/blob/main/docs/pii-tool-approval.md) of the `bebbi-bot` repository.
 
 For implementation details and endpoints of the DCC servers, see the [MCP section](/mcp/index.md).
 

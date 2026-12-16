@@ -22,7 +22,7 @@ Asking in plain words works too («Prüf meinen Ratschlag nach der § 8-Checklis
 
 ## The pieces
 
-| Piece | Source in `kdkp-open-web-ui` | Role |
+| Piece | Source in `bebbi-bot` | Role |
 |---|---|---|
 | Method skill «Unterlagen anhand einer Checkliste prüfen» | `seeder/content/skills/checkliste-pruefen.md` | *How* to check. The steps, the status values, the rules for each check and for the review, and the output formats. The same for every checklist |
 | Checklist skill «Checkliste: …» | `seeder/content/skills/checkliste-<name>.md` | *What* to check. The items, which sections apply when, when an item counts as met, and the search terms. One file per checklist |
@@ -165,7 +165,7 @@ Knowledge admins can create skills in **Workspace → Skills** and share them wi
 
 ### Route 5: a checklist skill for everyone
 
-Canton-wide checklists live as skills in git. They are versioned, reviewed and the same on every stage. Ask DCC, or open a pull request in `kdkp-open-web-ui` with a new file `seeder/content/skills/checkliste-<name>.md`. Copy the § 8 checklist and keep its shape:
+Canton-wide checklists live as skills in git. They are versioned, reviewed and the same on every stage. Ask DCC, or open a pull request in [bebbi-bot](https://github.com/DCC-BS/bebbi-bot) with a new file `seeder/content/skills/checkliste-<name>.md`. Copy the § 8 checklist and keep its shape:
 
 ```markdown
 ---
@@ -204,7 +204,7 @@ These rules apply to every route:
 
 ## How well it works
 
-`benchmarks/checklists` in `kdkp-open-web-ui` measures the workflow on five fictional dossiers, each with two Word files and a presentation. They were modelled on real Grosser Rat business items, with every name and amount invented. Four dossiers have planted gaps: a paragraph missing from the legal basis, a cost table whose lines don't add up to the total, a slide whose operating costs contradict the Word files, a valuation that appears only on a slide. The fifth dossier has no gaps and checks for false alarms. A scorer compares the bot's status table with an answer key.
+`benchmarks/checklists` in `bebbi-bot` measures the workflow on five fictional dossiers, each with two Word files and a presentation. They were modelled on real Grosser Rat business items, with every name and amount invented. Four dossiers have planted gaps: a paragraph missing from the legal basis, a cost table whose lines don't add up to the total, a slide whose operating costs contradict the Word files, a valuation that appears only on a slide. The fifth dossier has no gaps and checks for false alarms. A scorer compares the bot's status table with an answer key.
 
 Results with Gemma 4 31B and the current skills:
 
