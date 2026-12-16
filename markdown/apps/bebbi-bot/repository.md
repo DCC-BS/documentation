@@ -5,7 +5,7 @@ editLink: true
 
 # Repository and releases
 
-Everything we add to Open WebUI lives in one public repository, [DCC-BS/bebbi-bot](https://github.com/DCC-BS/bebbi-bot). It builds two images and holds the tests and benchmarks that check them. Our code is under the MIT license. Open WebUI, which the image builds on, keeps its own license, named in the repository's `NOTICE` file. Until December 2026 the code lived in the internal repository `FD-ITBS/kdkp-open-web-ui`; the public history starts with the open-source release. The Kubernetes side lives in `kdkp-kiw-k8s-config` (see [Deployment](/apps/bebbi-bot/index.md#deployment)).
+Everything we add to Open WebUI lives in one public repository, [DCC-BS/bebbi-bot](https://github.com/DCC-BS/bebbi-bot). It builds two images and holds the tests and benchmarks that check them. Our code is under the MIT license. Open WebUI, which the image builds on, keeps its own license, named in the repository's `NOTICE` file. The Kubernetes side lives in `kdkp-kiw-k8s-config` (see [Deployment](/apps/bebbi-bot/index.md#deployment)).
 
 | Image | Built from | Runs as |
 |---|---|---|
