@@ -54,10 +54,6 @@ We use none of what the standard image adds. Embeddings, reranking, document ext
 
 The server runs as an unprivileged user. It owns only the data volume and the static folder Open WebUI writes at startup. The application code and our hooks stay owned by root, so the server process cannot change them. Python bytecode is compiled at build time for the same reason.
 
-## Root certificates and proxy
-
-The image holds neither the IT BS root certificates nor proxy settings, so the same image runs outside the cantonal network. The deployment supplies both. Kubernetes mounts the trust bundle with the IT BS root certificates and points Python at it (`SSL_CERT_FILE`, `REQUESTS_CA_BUNDLE`), so Open WebUI trusts the internal endpoints: `*.bs.ch`, the S3 service and the KDKP gateway. The corporate proxy and the list of hosts that bypass it are environment variables in the Helm values.
-
 ## Python packages in the browser
 
 Open WebUI runs the code interpreter in the browser, with Pyodide. The slim image ships none of Pyodide's wheel files and would make every browser load each package from a public CDN at runtime.
