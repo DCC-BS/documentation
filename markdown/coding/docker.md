@@ -551,14 +551,40 @@ sudo chmod a+x /usr/local/bin/hadolint
 
 ## Model SBOM
 
-Images carry an SBOM attestation from `publish-docker.yml` (`sbom: true`). It lists packages, not AI models. An image that bakes in a Hugging Face model should also list that model, so the SBOM names what the image actually runs.
+Images carry an SBOM attestation from `publish-docker.yml` (`sbom: true`). It lists packages, not AI models. An image that bakes in a Hugging Face model must also list that model, so the SBOM names what the image actually contains.
 
-* Pin every baked-in model to a full 40-character commit hash, never to `main` or a tag.
-* Write a CycloneDX file next to the model files during the build. Each model is a `machine-learning-model` component (`pkg:huggingface/<repo>@<commit>`) with the SHA-256 of each file. SBOM tools that read SBOM files inside an image (syft, used by BuildKit's `sbom: true`) then list the models too.
-* The [mise base image](/coding/docker-images) provides `models-sbom` for this (bash, curl and jq), added in [DCC-BS/dcc-docker-images#6](https://github.com/DCC-BS/dcc-docker-images/pull/6). One line per image: `RUN models-sbom /app/models.cdx.json "${MODEL_REPO}@${MODEL_REVISION}=/app/models/my-model"`.
-* [dcc-docling-serve](https://github.com/DCC-BS/dcc-docling-serve) has the earlier Python version (`plugins/models_sbom.py`) with the same arguments and output.
-* Check the result: `docker run --rm --entrypoint cat <image> /app/models.cdx.json` shows the file. A plain `syft <image>` does not read SBOM files inside an image and will not list the model. Use `syft <image> --select-catalogers "+sbom-cataloger"`, which is the selection BuildKit's scanner uses, or look at the SBOM attached to the published image with `docker buildx imagetools inspect <image> --format '{{ json .SBOM }}'`.
-* Models that the KDKP hosts and an app only calls are not part of the image. They are declared once for the platform, see [Hosted Models](/infrastructure/models#model-sbom).
+The [mise base image](/coding/docker-images) ships `models-sbom` (bash, curl and jq) for this. It writes a CycloneDX file with each model's repository, commit (`pkg:huggingface/<repo>@<commit>`) and the SHA-256 of its files. BuildKit's scanner reads SBOM files inside an image, so the models appear in the image SBOM. One step per image:
+
+```dockerfile
+RUN models-sbom /app/models.cdx.json \
+      "${MODEL_REPO}@${MODEL_REVISION}=/opt/models/hub/models--<owner>--<name>/snapshots/${MODEL_REVISION}"
+```
+
+* **Pin to a full commit.** Pass the 40-character commit hash as a build arg and download that revision, never `main` or a tag. `models-sbom` refuses anything else.
+* **Write `refs/main` when you download by commit.** The service loads the model by name, which the Hugging Face cache resolves through `refs/main`. A download at a commit hash does not write that ref, so write it after the download, or an offline container will not find the baked model.
+* **Write the file under `/app`**, or any path the final stage copies. Not into a cache path that compose mounts a volume over.
+* **Keep alias and repository in step.** If the service loads a model by alias (`large-v2`), also pass the repository it resolves to and stop the build if they differ. When you change one, change the revision too.
+* **Stop the build if the cache holds any other model.** A model pulled in from somewhere else would be missing from the SBOM.
+* **Gated models** need a token at build time. List them only when the build baked them.
+* **No model in the image, no SBOM file.** Models the KDKP hosts and an app only calls are not part of the image. They are declared once for the platform, see [Hosted Models](/infrastructure/models#model-sbom).
+
+Both patterns are in use: [dcc-gliner-api](https://github.com/DCC-BS/dcc-gliner-api) (one pinned model, skipped with `PRELOAD_MODEL=false`) and [bentoml-faster-whisper](https://github.com/DCC-BS/bentoml-faster-whisper) (whisper, plus the gated pyannote model when the build has `HF_TOKEN`). [dcc-docling-serve](https://github.com/DCC-BS/dcc-docling-serve) has the earlier Python version of the script with the same arguments and output.
+
+### Checking the result
+
+```bash
+# the file in the image
+docker run --rm --entrypoint cat <image> /app/models.cdx.json
+
+# what syft lists; a plain `syft <image>` does not read SBOM files inside an image,
+# so select the cataloger BuildKit's scanner uses
+syft <image> --select-catalogers "+sbom-cataloger" -o table
+
+# the SBOM attached to the published image, which is what opencode.swiss reads
+docker buildx imagetools inspect <image> --format '{{ json .SBOM }}'
+```
+
+In the syft version we tried, the model is listed with its commit as the version and the type `UnknownPackage`.
 
 # 6. Docker Configuration (Host)
 
