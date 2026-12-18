@@ -129,3 +129,13 @@ Alternative OCR engine.
 Layout-aware parser that converts PDF, DOCX, and PPTX files into Markdown or JSON.
 * **Official Documentation**: [Docling Core](https://www.docling.ai/)
 * **Applications**: Bebbi Bot, TextMate, BS-Übersetzer, AnonyMate, BaselCityGPT, OGD GR Geschäfte.
+
+---
+
+## Model SBOM
+
+An SBOM (software bill of materials) lists what a piece of software contains. Image SBOMs cover packages, so the models an app calls on the KDKP appear in none of them.
+
+The plan is one CycloneDX file, `models.cdx.json`, for all hosted models, committed next to this page. It is generated on the serving side and records, for each model, the Hugging Face repository, the commit and the SHA-256 of the files vLLM loaded. Until it is committed, this catalog is the only list of what is served. Track progress in [DCC-BS/documentation#221](https://github.com/DCC-BS/documentation/issues/221).
+
+Images that build a model in declare it themselves, see [Docker › Model SBOM](/coding/docker#model-sbom).

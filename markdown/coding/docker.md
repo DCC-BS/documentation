@@ -390,16 +390,13 @@ services:
     volumes:
       - ~/.cache/huggingface:/root/.cache/huggingface
     command: >
-      Qwen/Qwen3-32B-AWQ
+      RedHatAI/Qwen3.5-4B-FP8-dynamic
       --port 8000
       --max-model-len 10000
       --max-num-seqs 1
       --kv-cache-dtype fp8
       --gpu-memory-utilization 0.95
-      --enable-auto-tool-choice
-      --tool-call-parser hermes
       --tensor-parallel-size 1
-      --reasoning-parser qwen3
       --uvicorn-log-level warning
       --disable-log-requests
   app-backend:
@@ -551,6 +548,15 @@ sudo chmod a+x /usr/local/bin/hadolint
 * Run Tests against the container.
 
 * Push to GHCR.
+
+## Model SBOM
+
+Images carry an SBOM attestation from `publish-docker.yml` (`sbom: true`). It lists packages, not AI models. An image that bakes in a Hugging Face model should also list that model, so the SBOM names what the image actually runs.
+
+* Pin every baked-in model to a full 40-character commit hash, never to `main` or a tag.
+* Write a CycloneDX file next to the model files during the build. Each model is a `machine-learning-model` component (`pkg:huggingface/<repo>@<commit>`) with the SHA-256 of each file. SBOM tools that read SBOM files inside an image (syft, used by BuildKit's `sbom: true`) then list the models too.
+* Reference implementation: `plugins/models_sbom.py` in [dcc-docling-serve](https://github.com/DCC-BS/dcc-docling-serve). It is planned to move into the shared base images ([DCC-BS/documentation#221](https://github.com/DCC-BS/documentation/issues/221)).
+* Models that the KDKP hosts and an app only calls are not part of the image. They are declared once for the platform, see [Hosted Models](/infrastructure/models#model-sbom).
 
 # 6. Docker Configuration (Host)
 
