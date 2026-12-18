@@ -555,7 +555,8 @@ Images carry an SBOM attestation from `publish-docker.yml` (`sbom: true`). It li
 
 * Pin every baked-in model to a full 40-character commit hash, never to `main` or a tag.
 * Write a CycloneDX file next to the model files during the build. Each model is a `machine-learning-model` component (`pkg:huggingface/<repo>@<commit>`) with the SHA-256 of each file. SBOM tools that read SBOM files inside an image (syft, used by BuildKit's `sbom: true`) then list the models too.
-* Reference implementation: `plugins/models_sbom.py` in [dcc-docling-serve](https://github.com/DCC-BS/dcc-docling-serve). It is planned to move into the shared base images ([DCC-BS/documentation#221](https://github.com/DCC-BS/documentation/issues/221)).
+* The [mise base image](/coding/docker-images) provides `models-sbom` for this (bash, curl and jq), added in [DCC-BS/dcc-docker-images#6](https://github.com/DCC-BS/dcc-docker-images/pull/6) and available once the base image is republished. One line per image: `RUN models-sbom /app/models.cdx.json "${MODEL_REPO}@${MODEL_REVISION}=/app/models/my-model"`.
+* [dcc-docling-serve](https://github.com/DCC-BS/dcc-docling-serve) has the earlier Python version (`plugins/models_sbom.py`) with the same arguments and output.
 * Models that the KDKP hosts and an app only calls are not part of the image. They are declared once for the platform, see [Hosted Models](/infrastructure/models#model-sbom).
 
 # 6. Docker Configuration (Host)
