@@ -566,7 +566,7 @@ RUN models-sbom /app/models.cdx.json \
 * **Keep alias and repository in step.** If the service loads a model by alias (`large-v2`), also pass the repository it resolves to and stop the build if they differ. When you change one, change the revision too.
 * **Stop the build if the cache holds any other model.** A model pulled in from somewhere else would be missing from the SBOM.
 * **Gated models** need a token at build time. List them only when the build baked them.
-* **No model in the image, no SBOM file.** Models the KDKP hosts and an app only calls are not part of the image. They are declared once for the platform, see [Hosted Models](/infrastructure/models#model-sbom).
+* **No model in the image, no SBOM file.** Models the KDKP hosts and an app only calls are not part of the image, so they are not in its SBOM either, see [Hosted Models](/infrastructure/models#model-sbom).
 
 Both patterns are in use: [dcc-gliner-api](https://github.com/DCC-BS/dcc-gliner-api) (one pinned model, skipped with `PRELOAD_MODEL=false`) and [bentoml-faster-whisper](https://github.com/DCC-BS/bentoml-faster-whisper) (whisper, plus the gated pyannote model when the build has `HF_TOKEN`). [dcc-docling-serve](https://github.com/DCC-BS/dcc-docling-serve) has the earlier Python version of the script with the same arguments and output.
 
