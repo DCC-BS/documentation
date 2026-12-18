@@ -390,7 +390,7 @@ services:
     volumes:
       - ~/.cache/huggingface:/root/.cache/huggingface
     command: >
-      RedHatAI/Qwen3.5-4B-FP8-dynamic
+      RedHatAI/gemma-4-31B-it-FP8-block
       --port 8000
       --max-model-len 10000
       --max-num-seqs 1
