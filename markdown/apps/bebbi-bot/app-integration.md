@@ -22,16 +22,16 @@ The assistant reaches the **frontend only**; the backends stay unreachable from 
 
 | App | Tools | Identity |
 |---|---|---|
-| BS-Übersetzer | `translate_text` (languages, tone, context, domain, glossary), `detect_language` | One shared key. The backend cannot tell who asked |
+| BS-Übersetzer | `translate_text` (languages, tone, context, domain, glossary), `detect_language` | No key (internal network only). The backend cannot tell who asked |
 | TextMate | `rewrite_text` (proofread, summarize, bullet points, condense, formality, medium, social media, speech, custom), `simplify_text`, `analyze_text`, `find_synonyms`, `rewrite_sentence`, `list_rule_documents`, `check_text_rules` | The user's own Entra token. The backend sees the same person as in the browser |
 
 Text tools show their result as a card: the app name and what was done (languages, action), the text, the original folded away, **Kopieren** and the open link. Tools that return data (readability, synonyms, rule violations) have no card; the model words the answer.
 
 The card is a sandboxed iframe without network access. A host without MCP Apps support shows the plain tool result instead.
 
-## Identity: key or the user's token
+## Identity: none or the user's token
 
-**Shared key (translator).** The seeder puts the key into the tool server's connection. Without the key on the app side the endpoint answers 404.
+**No login (translator).** The translator needs no user identity and is reachable only inside the internal network, so its connection has no key (`auth_type: none`). The endpoint answers 404 until `NUXT_INTEGRATION_ENABLED=true` is set. If the translator ever becomes reachable from outside, set `NUXT_INTEGRATION_API_KEY` there and give the connection a bearer key.
 
 **The user's token (TextMate).** TextMate's backend accepts only a signed-in user's Entra token, so its connection has no key. `auth_type: system_oauth` makes Open WebUI send the user's own login access token (and refresh it). The TextMate frontend checks the token (audience, tenant, expiry, signature) and exchanges it **on behalf of the user** for a token the backend accepts, so usage tracking and prompts see the real person.
 
@@ -56,8 +56,7 @@ The seeder leaves a server out on a stage that does not set its variables, and a
 
 | Seeder job variable | Value |
 |---|---|
-| `BS_TRANSLATOR_MCP_URL` | `https://<translator frontend>/api/integration/mcp` |
-| `BS_TRANSLATOR_MCP_KEY` | the translator's `NUXT_INTEGRATION_API_KEY` (a Key Vault secret) |
+| `BS_TRANSLATOR_MCP_URL` | `https://<translator frontend>/api/integration/mcp` (no key) |
 | `TEXTMATE_MCP_URL` | `https://<TextMate frontend>/api/integration/mcp` (no key) |
 
 ## Try it without the production tenant

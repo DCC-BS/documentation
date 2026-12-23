@@ -34,7 +34,7 @@ Available in German and English.
 
 ## Use from an AI assistant
 
-[Bebbi Bot](/apps/bebbi-bot/app-integration.md) and any other MCP host can use the translator through `POST /api/integration/mcp` and show the translation as a card with **Kopieren** and **Im Übersetzer öffnen**. The assistant sends a shared key (`NUXT_INTEGRATION_API_KEY`); the endpoint answers 404 until it is set.
+[Bebbi Bot](/apps/bebbi-bot/app-integration.md) and any other MCP host can use the translator through `POST /api/integration/mcp` and show the translation as a card with **Kopieren** and **Im Übersetzer öffnen**. The endpoint has no key because the app is reachable only inside the internal network; it answers 404 until `NUXT_INTEGRATION_ENABLED=true` is set.
 
 | Tool | What it does |
 |---|---|

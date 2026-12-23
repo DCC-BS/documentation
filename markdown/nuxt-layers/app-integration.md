@@ -109,7 +109,7 @@ comments are English.
 
 | Mode | Use when | Endpoint code | Settings |
 |---|---|---|---|
-| API key | The app needs no user identity (the BS-Übersetzer) | `requireApiKey(event, key)` | `NUXT_INTEGRATION_API_KEY` |
+| API key | The app needs no user identity and the endpoint must not be open (the BS-Übersetzer runs without a key, as it is internal only) | `requireApiKey(event, key)` | `NUXT_INTEGRATION_API_KEY` |
 | User identity | The backend must see the signed-in user (TextMate) | `await requireEntraToken(event, { clientId, tenantId })`, then `exchangeOnBehalfOf(extra.authInfo.token, oboConfigOf(event, 'Meine App'))` in the tool | `NUXT_INTEGRATION_CLIENT_ID`, `_CLIENT_SECRET`, `_TENANT_ID`, `_API_CLIENT_ID` |
 
 `requireEntraToken` accepts a token only if it names this app as audience, comes from the
