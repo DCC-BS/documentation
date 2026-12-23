@@ -2,7 +2,7 @@
 outline: deep
 editLink: true
 skillName: dcc-nuxt-layers
-skillDescription: "DCC-BS reusable Nuxt layers — partial Nuxt apps shared across projects via extends: ['github:DCC-BS/nuxt-layers/...']. Use when adding, configuring, or choosing among the five layers: auth (Azure AD/no-auth switching), backend_communication (backendHandlerBuilder), logger (pino), feedback-control (GitHub-issue widget), and health_check (Kubernetes probes)."
+skillDescription: "DCC-BS reusable Nuxt layers — partial Nuxt apps shared across projects via extends: ['github:DCC-BS/nuxt-layers/...']. Use when adding, configuring, or choosing among the layers: auth (Azure AD/no-auth switching), backend_communication (backendHandlerBuilder), logger (pino), feedback-control (GitHub-issue widget), health_check (Kubernetes probes), and app-integration (MCP endpoint and chat result card for AI assistants)."
 ---
 # Nuxt Layers
 
@@ -119,6 +119,14 @@ Kubernetes-ready health check endpoints for container orchestration. Provides
 
 [Learn more about Health Checks →](./health_check.md)
 
+### 🤖 App Integration
+
+Lets AI assistants such as Bebbi Bot use your app: an MCP endpoint, a result card for the chat, identification of the caller by API key or by the user's Entra token (on-behalf-of exchange), and helpers for tool results.
+
+**Key Feature**: The assistant acts as the signed-in user, and nothing in it is specific to Open WebUI!
+
+[Learn more about App Integration →](./app-integration.md)
+
 ## Quick Start
 
 ### 1. Add Layers to Your Project
@@ -200,6 +208,8 @@ Our layers work together in a cohesive system:
 │                                         │
 │  Health Checks                          │
 │                                         │
+│  App Integration                        │
+│                                         │
 │  Feedback Control                       │
 └─────────────────────────────────────────┘
 ```
@@ -217,6 +227,8 @@ custom server routes
 - **Health Checks** operates independently for monitoring
 - **Feedback Control** provides a `<FeedbackControl />` component and server API
 to send feedback to GitHub
+- **App Integration** provides an MCP endpoint, the caller checks and a result card
+so AI assistants can use the app
 
 ## Repository Structure
 
@@ -232,6 +244,7 @@ nuxt-layers/
 ├── backend_communication/  # API communication utilities
 ├── feedback-control/       # Feedback widget & GitHub integration
 ├── health_check/           # Health check endpoints
+├── app-integration/        # MCP endpoint and result card for AI assistants
 ├── package.json           # Workspace configuration
 ├── tsconfig.json          # TypeScript config
 └── biome.json             # Code formatting config
@@ -300,3 +313,4 @@ cd auth && bun dev
 - [Backend Communication](./backend_communication.md) - API communication utilities
 - [Feedback Control](./feedback_control.md) - User feedback widget integration
 - [Health Checks](./health_check.md) - Monitoring endpoints
+- [App Integration](./app-integration.md) - MCP endpoint and result card for AI assistants

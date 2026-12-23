@@ -32,6 +32,17 @@ Available in German and English.
 | **IT BS Unternehmensportal App Store** | Available |
 | **KDKP APIs used** | LLM inference (vLLM, Gemma4-31B), Docling (document conversion; photo OCR with GLM-OCR and PP-DocLayout-V3), speech-to-text (FasterWhisper / BentoML) |
 
+## Use from an AI assistant
+
+[Bebbi Bot](/apps/bebbi-bot/app-integration.md) and any other MCP host can use the translator through `POST /api/integration/mcp` and show the translation as a card with **Kopieren** and **Im Übersetzer öffnen**. The assistant sends a shared key (`NUXT_INTEGRATION_API_KEY`); the endpoint answers 404 until it is set.
+
+| Tool | What it does |
+|---|---|
+| `translate_text` | Translate a text into one of the supported languages. Optional: source language, tone, context, domain (`Legal`, `Medical`, `Government`, …) and a glossary (one `term: translation` per line) |
+| `detect_language` | The language of a text as a code with a confidence from 0 to 1 |
+
+The backend sees one caller with the client id `mcp-integration` and does not know which person asked. Not offered: document, audio and photo translation, which need file sharing. The contract is in `docs/ai-assistant-integration.md` of the [frontend repository](https://github.com/DCC-BS/bs-translator-frontend); the endpoint itself comes from the [App Integration layer](/nuxt-layers/app-integration.md).
+
 ## Source Code
 
 - Frontend: [github.com/DCC-BS/bs-translator-frontend](https://github.com/DCC-BS/bs-translator-frontend)
