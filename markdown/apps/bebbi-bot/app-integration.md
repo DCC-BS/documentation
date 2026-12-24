@@ -44,7 +44,7 @@ This needs Entra setup. In short:
 1. TextMate frontend registration: expose `api://<frontend>/access_as_user` and pre-authorize Open WebUI's login app.
 2. Open WebUI's login app: add that delegated permission and give admin consent.
 3. Open WebUI: set `MICROSOFT_OAUTH_SCOPE` to `openid email profile api://<frontend>/access_as_user`. The login token's audience is then TextMate. A token has one audience, so a second app behind the same login needs a shared API registration first.
-4. Seeder job: `TEXTMATE_MCP_URL`. TextMate frontend: `NUXT_INTEGRATION_CLIENT_ID`, `_CLIENT_SECRET`, `_TENANT_ID`, `_API_CLIENT_ID`.
+4. Seeder job: `TEXTMATE_MCP_URL`. TextMate frontend: `NUXT_INTEGRATION_ENABLED=true`. The app registration comes from the sign-in's `NUXT_AZURE_AUTH_CLIENT_ID`, `_CLIENT_SECRET`, `_TENANT_ID` and `_API_CLIENT_ID`; `NUXT_INTEGRATION_*` values of the same names only override them. `NUXT_AZURE_AUTH_SECRET` is the session key, not the client secret.
 
 A user without a login token (password login, API key) gets 401 and does not have the tool. Open WebUI also fetches the profile picture from Microsoft Graph with the login token; with a TextMate token that request fails and the user keeps the default picture.
 

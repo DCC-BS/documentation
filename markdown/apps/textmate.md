@@ -28,7 +28,7 @@ Available in German and English.
 
 ## Use from an AI assistant
 
-[Bebbi Bot](/apps/bebbi-bot/app-integration.md) and any other MCP host can use TextMate through `POST /api/integration/mcp` and show the result as a card with **Kopieren** and **In TextMate öffnen**. The assistant sends the signed-in user's Entra token, and TextMate exchanges it on behalf of the user, so the backend sees the same person as in the browser. The endpoint is off until `NUXT_INTEGRATION_CLIENT_ID` is set.
+[Bebbi Bot](/apps/bebbi-bot/app-integration.md) and any other MCP host can use TextMate through `POST /api/integration/mcp` and show the result as a card with **Kopieren** and **In TextMate öffnen**. The assistant sends the signed-in user's Entra token, and TextMate exchanges it on behalf of the user, so the backend sees the same person as in the browser. The endpoint is off until `NUXT_INTEGRATION_ENABLED=true`; the app registration is the one of the sign-in.
 
 | Tool | What it does |
 |---|---|
