@@ -1,7 +1,7 @@
 [tools]
 bun = "1.5.0"
 usage = "7.6.1"
-node = "24.24.0"
+node = "26.15.1"
 
 [hooks]
 postinstall = { task = "install" }
