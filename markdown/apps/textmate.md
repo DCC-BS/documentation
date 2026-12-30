@@ -26,6 +26,20 @@ Available in German and English.
 | **IT BS Unternehmensportal App Store** | Available |
 | **KDKP APIs used** | LLM inference (vLLM, Gemma4-31B), Docling (document conversion) |
 
+## Use from an AI assistant
+
+[Bebbi Bot](/apps/bebbi-bot/app-integration.md) and any other MCP host can use TextMate through `POST /api/integration/mcp` and show the result as a card with **Kopieren** and **In TextMate öffnen**. The assistant sends the signed-in user's Entra token, and TextMate exchanges it on behalf of the user, so the backend sees the same person as in the browser. The endpoint is off until `NUXT_INTEGRATION_ENABLED=true`; the app registration is the one of the sign-in.
+
+| Tool | What it does |
+|---|---|
+| `rewrite_text` | Proofread, summarize (sentence, three sentences, paragraph, page, management summary), bullet points, condense, formality, medium (e-mail, official letter, presentation, report), social media (Bluesky, Instagram, LinkedIn), direct or indirect speech, custom instruction |
+| `simplify_text` | Rewrite into Einfache Sprache; reports the readability before and after and whether every part reached the target |
+| `analyze_text` | Readability: score (ZIX for German), band, CEFR level |
+| `find_synonyms`, `rewrite_sentence` | Synonyms of a word in its sentence; variants of one sentence |
+| `list_rule_documents`, `check_text_rules` | The rule documents (style guides) the user may use; violations of those rules with quote, rule, reason, proposal, document and page |
+
+Not offered: the advisor's fix step (it edits an open document) and the file features. The contract and the Entra setup are in `docs/ai-assistant-integration.md` of the [frontend repository](https://github.com/DCC-BS/text-mate-frontend); the endpoint itself comes from the [App Integration layer](/nuxt-layers/app-integration.md).
+
 ## Source Code
 
 - Frontend: [github.com/DCC-BS/text-mate-frontend](https://github.com/DCC-BS/text-mate-frontend)

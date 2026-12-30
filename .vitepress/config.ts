@@ -75,6 +75,10 @@ export default withMermaid({
                                 link: "/apps/bebbi-bot/tools.md",
                             },
                             {
+                                text: "Our apps in the chat",
+                                link: "/apps/bebbi-bot/app-integration.md",
+                            },
+                            {
                                 text: "Checking against a checklist",
                                 link: "/apps/bebbi-bot/checklists.md",
                             },
@@ -267,6 +271,10 @@ export default withMermaid({
                     {
                         text: "Health Check",
                         link: "/nuxt-layers/health_check",
+                    },
+                    {
+                        text: "App Integration",
+                        link: "/nuxt-layers/app-integration",
                     },
                     {
                         text: "Feedback Control",

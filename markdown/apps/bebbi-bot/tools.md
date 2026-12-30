@@ -139,6 +139,8 @@ OpenCaseLaw offers 42 tools. The connection passes 10 of them (`function_name_fi
 
 Every search tool comes with its get tool. Left out: the tools that send a draft to the server's own external LLM judge (`attest_response`, `check_claim_support`), generation of mock decisions and exam questions, duplicates, scholarship, commentaries, legislative materials, statistics. Tool definitions went from about 57,000 to 21,000 characters per request.
 
+TextMate and the BS-Übersetzer are connected the same way but are not in the table: they show their results as cards and, for TextMate, act as the signed-in user. See [Our apps in the chat](/apps/bebbi-bot/app-integration.md).
+
 ### Citations from MCP results
 
 Open WebUI only turns the results of its own retrieval tools into citation sources. For MCP results the [custom image](/apps/bebbi-bot/image.md#mcp-citations-instructions-and-retries) adds this:
