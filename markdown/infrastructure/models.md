@@ -129,3 +129,11 @@ Alternative OCR engine.
 Layout-aware parser that converts PDF, DOCX, and PPTX files into Markdown or JSON.
 * **Official Documentation**: [Docling Core](https://www.docling.ai/)
 * **Applications**: Bebbi Bot, TextMate, BS-Übersetzer, AnonyMate, BaselCityGPT, OGD GR Geschäfte.
+
+---
+
+## Model SBOM
+
+An SBOM (software bill of materials) lists what a piece of software contains. Image SBOMs cover packages, and the images we build also list the models baked into them, see [Docker › Model SBOM](/coding/docker#model-sbom).
+
+The models the KDKP hosts and an app only calls are not part of any image, and no SBOM declares them. This catalog is the list of what is served. A machine-readable list with the commit and file hashes of each model would need pinned revisions and a job on the serving side. It is not planned, see [DCC-BS/documentation#221](https://github.com/DCC-BS/documentation/issues/221).

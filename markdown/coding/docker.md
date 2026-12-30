@@ -390,16 +390,13 @@ services:
     volumes:
       - ~/.cache/huggingface:/root/.cache/huggingface
     command: >
-      Qwen/Qwen3-32B-AWQ
+      RedHatAI/gemma-4-31B-it-FP8-block
       --port 8000
       --max-model-len 10000
       --max-num-seqs 1
       --kv-cache-dtype fp8
       --gpu-memory-utilization 0.95
-      --enable-auto-tool-choice
-      --tool-call-parser hermes
       --tensor-parallel-size 1
-      --reasoning-parser qwen3
       --uvicorn-log-level warning
       --disable-log-requests
   app-backend:
@@ -551,6 +548,43 @@ sudo chmod a+x /usr/local/bin/hadolint
 * Run Tests against the container.
 
 * Push to GHCR.
+
+## Model SBOM
+
+Images carry an SBOM attestation from `publish-docker.yml` (`sbom: true`). It lists packages, not AI models. An image that bakes in a Hugging Face model must also list that model, so the SBOM names what the image actually contains.
+
+The [mise base image](/coding/docker-images) ships `models-sbom` (bash, curl and jq) for this. It writes a CycloneDX file with each model's repository, commit (`pkg:huggingface/<repo>@<commit>`) and the SHA-256 of its files. BuildKit's scanner reads SBOM files inside an image, so the models appear in the image SBOM. One step per image:
+
+```dockerfile
+RUN models-sbom /app/models.cdx.json \
+      "${MODEL_REPO}@${MODEL_REVISION}=/opt/models/hub/models--<owner>--<name>/snapshots/${MODEL_REVISION}"
+```
+
+* **Pin to a full commit.** Pass the 40-character commit hash as a build arg and download that revision, never `main` or a tag. `models-sbom` refuses anything else.
+* **Write `refs/main` when you download by commit.** The service loads the model by name, which the Hugging Face cache resolves through `refs/main`. A download at a commit hash does not write that ref, so write it after the download, or an offline container will not find the baked model.
+* **Write the file under `/app`**, or any path the final stage copies. Not into a cache path that compose mounts a volume over.
+* **Keep alias and repository in step.** If the service loads a model by alias (`large-v2`), also pass the repository it resolves to and stop the build if they differ. When you change one, change the revision too.
+* **Stop the build if the cache holds any other model.** A model pulled in from somewhere else would be missing from the SBOM.
+* **Gated models** need a token at build time. List them only when the build baked them.
+* **No model in the image, no SBOM file.** Models the KDKP hosts and an app only calls are not part of the image, so they are not in its SBOM either, see [Hosted Models](/infrastructure/models#model-sbom).
+
+Both patterns are in use: [dcc-gliner-api](https://github.com/DCC-BS/dcc-gliner-api) (one pinned model, skipped with `PRELOAD_MODEL=false`) and [bentoml-faster-whisper](https://github.com/DCC-BS/bentoml-faster-whisper) (whisper, plus the gated pyannote model when the build has `HF_TOKEN`). [dcc-docling-serve](https://github.com/DCC-BS/dcc-docling-serve) has the earlier Python version of the script with the same arguments and output.
+
+### Checking the result
+
+```bash
+# the file in the image
+docker run --rm --entrypoint cat <image> /app/models.cdx.json
+
+# what syft lists; a plain `syft <image>` does not read SBOM files inside an image,
+# so select the cataloger BuildKit's scanner uses
+syft <image> --select-catalogers "+sbom-cataloger" -o table
+
+# the SBOM attached to the published image, which is what opencode.swiss reads
+docker buildx imagetools inspect <image> --format '{{ json .SBOM }}'
+```
+
+In the syft version we tried, the model is listed with its commit as the version and the type `UnknownPackage`.
 
 # 6. Docker Configuration (Host)
 
